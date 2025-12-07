@@ -10,6 +10,11 @@ const router = createRouter({
       component: Home
     },
     {
+      path: '/learn',
+      name: 'learn',
+      component: () => import('@/views/Learn.vue')
+    },
+    {
       path: '/simulation',
       name: 'simulation',
       component: () => import('@/views/Simulation.vue')

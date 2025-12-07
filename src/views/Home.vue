@@ -29,12 +29,12 @@
       </div>
 
       <div class="flex flex-col sm:flex-row gap-4 justify-center mt-12">
-        <RouterLink to="/simulation" class="btn-primary">
-          Start Simulation
+        <RouterLink to="/learn" class="btn-primary">
+          Start Learning Journey
         </RouterLink>
-        <button @click="showGuide" class="btn-secondary">
-          View Guide
-        </button>
+        <RouterLink to="/simulation" class="btn-secondary">
+          Jump to Sandbox
+        </RouterLink>
       </div>
 
       <div class="mt-16 text-sm text-gray-500">
