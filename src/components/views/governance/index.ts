@@ -1,0 +1,5 @@
+export { default as QuestionView } from './QuestionView.vue'
+export { default as ModelsView } from './ModelsView.vue'
+export { default as FailuresView } from './FailuresView.vue'
+export { default as EvolutionView } from './EvolutionView.vue'
+export { default as BestPracticesView } from './BestPracticesView.vue'

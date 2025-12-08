@@ -1,0 +1,1 @@
+export { default as ConclusionView } from './ConclusionView.vue'

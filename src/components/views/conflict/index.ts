@@ -1,0 +1,6 @@
+export { default as QuestionView } from './QuestionView.vue'
+export { default as TypesView } from './TypesView.vue'
+export { default as EscalationView } from './EscalationView.vue'
+export { default as ResolutionView } from './ResolutionView.vue'
+export { default as FailuresView } from './FailuresView.vue'
+export { default as PreventionView } from './PreventionView.vue'

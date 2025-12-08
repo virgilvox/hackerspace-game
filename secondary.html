@@ -1,0 +1,2397 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>The Hackerspace Game</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg: #0d0d0d;
+            --bg-card: #1a1a1a;
+            --bg-elevated: #242424;
+            --accent: #00d4aa;
+            --accent-orange: #ff6b35;
+            --accent-purple: #9d4edd;
+            --accent-yellow: #ffd166;
+            --accent-red: #ef476f;
+            --text: #e8e8e8;
+            --text-dim: #888;
+            --border: #333;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        html {
+            scroll-behavior: smooth;
+            scroll-snap-type: y mandatory;
+        }
+
+        body {
+            font-family: 'Libre Baskerville', serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            font-size: 17px;
+        }
+
+        /* Grid background */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(0,212,170,0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,212,170,0.06) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Icons */
+        .icon { width: 24px; height: 24px; stroke-width: 2; }
+        .icon-sm { width: 18px; height: 18px; }
+        .icon-lg { width: 32px; height: 32px; }
+        .icon-xl { width: 48px; height: 48px; }
+
+        /* Sections */
+        .section {
+            min-height: 100vh;
+            min-height: 100dvh;
+            scroll-snap-align: start;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            position: relative;
+        }
+
+        .section-inner {
+            max-width: 700px;
+            margin: 0 auto;
+            width: 100%;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Hero */
+        .hero {
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: radial-gradient(ellipse at center, rgba(0,212,170,0.08) 0%, transparent 50%);
+        }
+
+        .hero h1 {
+            font-family: 'Space Mono', monospace;
+            font-size: clamp(2rem, 8vw, 3.5rem);
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, var(--accent-orange), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -2px;
+        }
+
+        .hero-sub {
+            color: var(--text-dim);
+            font-size: clamp(0.95rem, 3vw, 1.15rem);
+            max-width: 420px;
+            margin: 0 auto 32px;
+        }
+
+        .btn-primary {
+            font-family: 'Space Mono', monospace;
+            background: var(--accent-orange);
+            color: var(--bg);
+            border: none;
+            padding: 16px 40px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0,212,170,0.25);
+        }
+
+        .scroll-hint {
+            position: absolute;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--text-dim);
+            font-family: 'Space Mono', monospace;
+            font-size: 0.8rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            animation: float 2s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(6px); }
+        }
+
+        /* Chapter headers */
+        .chapter-header { margin-bottom: 20px; padding-top: 8px; }
+
+        .chapter-num {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--accent-orange);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chapter-title {
+            font-size: clamp(1.4rem, 5vw, 1.9rem);
+            color: var(--accent);
+            line-height: 1.2;
+        }
+
+        /* Content */
+        .content { flex: 1; display: flex; flex-direction: column; }
+
+        p { margin-bottom: 16px; }
+
+        .highlight {
+            color: var(--accent-orange);
+            font-weight: 600;
+        }
+
+        .quote {
+            border-left: 3px solid var(--accent-purple);
+            padding: 14px 18px;
+            margin: 20px 0;
+            background: var(--bg-card);
+            font-style: italic;
+            color: var(--text-dim);
+            font-size: 0.92rem;
+            border-radius: 0 6px 6px 0;
+        }
+
+        .quote cite {
+            display: block;
+            margin-top: 8px;
+            font-style: normal;
+            font-size: 0.8rem;
+        }
+
+        /* Simulation box */
+        .sim-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 18px;
+            margin: 12px 0;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sim-label {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Explain box */
+        .explain {
+            background: var(--bg-elevated);
+            border-radius: 6px;
+            padding: 14px;
+            margin: 10px 0;
+            font-size: 0.88rem;
+            border-left: 3px solid var(--accent);
+        }
+
+        .explain-title {
+            font-family: 'Space Mono', monospace;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 6px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Canvas area */
+        .canvas-area {
+            background: var(--bg);
+            border-radius: 6px;
+            flex: 1;
+            min-height: 180px;
+            max-height: 280px;
+            position: relative;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .canvas-area canvas { width: 100%; height: 100%; }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 10px 0;
+        }
+
+        .btn {
+            font-family: 'Space Mono', monospace;
+            background: var(--bg-elevated);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 10px 16px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.15s;
+            border-radius: 4px;
+            flex: 1;
+            min-width: 80px;
+            text-align: center;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn:hover, .btn.active {
+            background: var(--accent-orange);
+            color: var(--bg);
+            border-color: var(--accent-orange);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border-style: dashed;
+        }
+
+        /* Sliders */
+        .slider-group { margin: 8px 0; }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            margin-bottom: 6px;
+        }
+
+        .slider-label .label-text {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .slider-value {
+            color: var(--accent);
+            font-family: 'Space Mono', monospace;
+            font-weight: 600;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            -webkit-appearance: none;
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            background: var(--accent-orange);
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid var(--bg);
+        }
+
+        /* Stats */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin: 10px 0;
+        }
+
+        .stat {
+            background: var(--bg-elevated);
+            padding: 10px 6px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: 'Space Mono', monospace;
+            font-size: clamp(0.95rem, 3.5vw, 1.2rem);
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .stat-label {
+            font-size: 0.6rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+        }
+
+        /* Log */
+        .log {
+            background: var(--bg);
+            border-radius: 4px;
+            padding: 10px;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.68rem;
+            max-height: 80px;
+            overflow-y: auto;
+            margin-top: auto;
+        }
+
+        .log-entry {
+            padding: 3px 0;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .log-entry:last-child { border-bottom: none; }
+        .log-entry.good { color: var(--accent); }
+        .log-entry.bad { color: var(--accent-red); }
+        .log-entry.warn { color: var(--accent-yellow); }
+
+        /* Archetypes */
+        .archetype-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 14px 0;
+        }
+
+        .archetype {
+            background: var(--bg-elevated);
+            padding: 14px 8px;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .archetype:hover, .archetype.selected {
+            border-color: var(--accent);
+            transform: translateY(-3px);
+        }
+
+        .archetype-icon {
+            width: 44px;
+            height: 44px;
+            margin: 0 auto 8px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg);
+        }
+
+        .archetype-name {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Member visualization */
+        .member-dot {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            position: absolute;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .member-dot.builder { background: var(--accent); }
+        .member-dot.talker { background: var(--accent-purple); }
+        .member-dot.lurker { background: #555; }
+        .member-dot.drama { background: var(--accent-red); }
+
+        /* Task columns */
+        .task-columns {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .task-col {
+            background: var(--bg-elevated);
+            border-radius: 6px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            max-height: 160px;
+        }
+
+        .task-col-title {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.6rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            text-align: center;
+            margin-bottom: 8px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .task-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .task {
+            background: var(--bg);
+            padding: 7px 9px;
+            border-radius: 4px;
+            font-size: 0.72rem;
+            border-left: 3px solid var(--accent);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+        }
+        .task.glamour-low { border-left-color: var(--text-dim); opacity: 0.7; }
+        .task.glamour-high { border-left-color: var(--accent-yellow); }
+
+        .claim-btn {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.6rem;
+            padding: 3px 8px;
+            background: var(--accent);
+            color: var(--bg);
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .claim-btn:hover { background: var(--accent-orange); }
+
+        /* Governance tabs */
+        .gov-tabs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin: 10px 0;
+        }
+
+        .gov-tab {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            padding: 10px 6px;
+            font-size: 0.68rem;
+            cursor: pointer;
+            text-align: center;
+            border-radius: 4px;
+            font-family: 'Space Mono', monospace;
+            color: var(--text);
+            transition: all 0.15s;
+        }
+
+        .gov-tab:hover, .gov-tab.active {
+            background: var(--accent);
+            color: var(--bg);
+            border-color: var(--accent);
+        }
+
+        /* Vote bar */
+        .vote-container {
+            background: var(--bg-elevated);
+            border-radius: 6px;
+            padding: 14px;
+            margin: 10px 0;
+        }
+
+        .vote-title {
+            font-size: 0.88rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .vote-bar {
+            height: 20px;
+            background: var(--bg);
+            border-radius: 4px;
+            overflow: hidden;
+            display: flex;
+            margin-bottom: 8px;
+        }
+
+        .vote-yes { background: var(--accent); transition: width 0.4s; }
+        .vote-no { background: var(--accent-red); transition: width 0.4s; }
+        .vote-pending { background: var(--border); transition: width 0.4s; }
+
+        .vote-legend {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.72rem;
+            color: var(--text-dim);
+            font-family: 'Space Mono', monospace;
+        }
+
+        .vote-result {
+            text-align: center;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.85rem;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 4px;
+        }
+        .vote-result.pass { background: rgba(0,212,170,0.15); color: var(--accent); }
+        .vote-result.fail { background: rgba(239,71,111,0.15); color: var(--accent-red); }
+
+        /* Lifecycle */
+        .lifecycle-track {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 16px 0;
+            position: relative;
+            padding: 0 20px;
+        }
+
+        .lifecycle-track::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 40px;
+            right: 40px;
+            height: 3px;
+            background: var(--border);
+            transform: translateY(-50%);
+        }
+
+        .phase {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 1;
+            cursor: pointer;
+        }
+
+        .phase-dot {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg-elevated);
+            border: 3px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 6px;
+            transition: all 0.3s;
+        }
+
+        .phase.active .phase-dot {
+            background: var(--accent);
+            border-color: var(--accent);
+            transform: scale(1.15);
+            box-shadow: 0 0 20px rgba(0,212,170,0.4);
+        }
+
+        .phase.active .phase-dot svg { color: var(--bg); }
+
+        .phase-name {
+            font-size: 0.55rem;
+            color: var(--text-dim);
+            font-family: 'Space Mono', monospace;
+            text-transform: uppercase;
+        }
+        .phase.active .phase-name { color: var(--accent); font-weight: 600; }
+
+        /* Config grid */
+        .config-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .config-item label {
+            font-size: 0.68rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        .config-select {
+            width: 100%;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+        }
+
+        /* Status banner */
+        .status-banner {
+            text-align: center;
+            padding: 10px;
+            border-radius: 6px;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.8rem;
+            margin: 8px 0;
+            background: var(--bg-elevated);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .status-banner.good { background: rgba(0,212,170,0.12); color: var(--accent); }
+        .status-banner.warn { background: rgba(255,209,102,0.12); color: var(--accent-yellow); }
+        .status-banner.bad { background: rgba(239,71,111,0.12); color: var(--accent-red); }
+        .status-banner.dead { background: rgba(239,71,111,0.25); color: var(--accent-red); }
+
+        /* Scenario cards */
+        .scenario-card {
+            background: var(--bg-elevated);
+            border-radius: 8px;
+            padding: 14px;
+            margin: 10px 0;
+            border-left: 4px solid var(--accent-purple);
+        }
+
+        .scenario-title {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--accent-orange);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .scenario-options {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 12px;
+        }
+
+        .scenario-btn {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            padding: 10px 12px;
+            text-align: left;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 0.82rem;
+            transition: all 0.2s;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .scenario-btn:hover {
+            border-color: var(--accent);
+            background: var(--bg-card);
+        }
+
+        /* Flash overlay */
+        .flash-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.95rem;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+            padding: 20px;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .flash-overlay.show { opacity: 1; }
+
+        /* Next section button */
+        .next-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px;
+            margin-top: 14px;
+            background: var(--bg-elevated);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            font-family: 'Space Mono', monospace;
+        }
+
+        .next-section:hover {
+            background: var(--accent-orange);
+            color: var(--bg);
+        }
+
+        /* Nav dots */
+        .nav-dots {
+            position: fixed;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 100;
+        }
+
+        .nav-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--border);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-dot:hover, .nav-dot.active {
+            background: var(--accent-orange);
+            transform: scale(1.4);
+        }
+
+        /* Failure mode cards */
+        .failure-modes {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 14px 0;
+        }
+
+        .failure-card {
+            background: var(--bg-elevated);
+            padding: 14px 10px;
+            border-radius: 8px;
+            text-align: center;
+            border-top: 3px solid var(--accent-red);
+        }
+
+        .failure-card-icon {
+            width: 40px;
+            height: 40px;
+            margin: 0 auto 8px;
+            background: rgba(239,71,111,0.15);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-red);
+        }
+
+        .failure-card-title {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--accent-red);
+            margin-bottom: 4px;
+        }
+
+        .failure-card-desc {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+        }
+
+        /* Insight box */
+        .insight-box {
+            background: rgba(0,212,170,0.08);
+            border: 1px solid rgba(0,212,170,0.25);
+            border-radius: 6px;
+            padding: 12px 14px;
+            margin: 12px 0;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            color: var(--text);
+        }
+
+        .insight-box i { color: var(--accent-yellow); flex-shrink: 0; margin-top: 2px; }
+
+        /* Pattern cards */
+        .pattern-section {
+            margin: 16px 0;
+        }
+
+        .pattern-card {
+            background: var(--bg-elevated);
+            border-radius: 6px;
+            padding: 14px;
+            margin: 10px 0;
+            border-left: 3px solid var(--accent-purple);
+        }
+
+        .pattern-card-title {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--accent-orange);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pattern-card p {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            margin: 0;
+        }
+
+        /* Radar/tradeoff visualization */
+        .tradeoff-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin: 12px 0;
+        }
+
+        .tradeoff-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+        }
+
+        .tradeoff-bar {
+            flex: 1;
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .tradeoff-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.4s;
+        }
+
+        .tradeoff-fill.good { background: var(--accent); }
+        .tradeoff-fill.mid { background: var(--accent-yellow); }
+        .tradeoff-fill.bad { background: var(--accent-red); }
+
+        /* Footer */
+        footer {
+            padding: 40px 20px;
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 0.82rem;
+        }
+        footer a { color: var(--accent); text-decoration: none; }
+
+        /* Mobile */
+        @media (max-width: 600px) {
+            .nav-dots { display: none; }
+            .stats { grid-template-columns: repeat(2, 1fr); }
+            .archetype-grid { grid-template-columns: repeat(2, 1fr); }
+            .gov-tabs { grid-template-columns: repeat(2, 1fr); }
+            .task-columns { grid-template-columns: 1fr; }
+            .task-col { max-height: 90px; }
+            .lifecycle-track { flex-wrap: wrap; gap: 8px; justify-content: center; padding: 0; }
+            .lifecycle-track::before { display: none; }
+            .phase-dot { width: 36px; height: 36px; }
+            .config-grid { grid-template-columns: 1fr; }
+            .failure-modes { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="nav-dots" id="navDots"></nav>
+
+<!-- ==================== HERO ==================== -->
+<section class="section hero" id="sec-0">
+    <h1>THE HACKERSPACE GAME</h1>
+    <p class="hero-sub">An interactive guide to do-ocracy, trust, conflict & governance in maker communities</p>
+    <button class="btn-primary" onclick="goToSection(1)">
+        <i data-lucide="play" class="icon-sm"></i>
+        Begin
+    </button>
+    <div class="scroll-hint">
+        <i data-lucide="chevrons-down" class="icon"></i>
+        scroll to explore
+    </div>
+</section>
+
+<!-- ==================== CH 1: INTRO ==================== -->
+<section class="section" id="sec-1">
+    <div class="section-inner">
+        <div class="chapter-header">
+            <div class="chapter-num"><i data-lucide="hash" class="icon-sm"></i> Chapter 1</div>
+            <h2 class="chapter-title">What is a Hackerspace?</h2>
+        </div>
+        <div class="content">
+            <p>A hackerspace is a <span class="highlight">community-operated workspace</span> where people share tools, knowledge, and projects. From 3D printers to laser 
+cutters, soldering stations to sewing machines—these are playgrounds for builders.</p>
+            
+            <p>But hackerspaces aren't just about tools. They're <span class="highlight">social experiments in self-governance</span>. Most operate on principles radically 
+different from traditional organizations.</p>
+            
+            <div class="quote">
+                "We had two rules: be excellent to each other and decide everything by consensus. We thought common sense would solve all problems. Sadly, this was not 
+true."
+                <cite>— Hackerspace Gent, Belgium</cite>
+            </div>
+            
+            <div class="explain">
+                <div class="explain-title"><i data-lucide="book-open" class="icon-sm"></i> What you'll learn</div>
+                Member archetypes & community dynamics • Do-ocracy: who does, decides • Trust networks & betrayal cascades • Conflict resolution • Governance tradeoffs • 
+The hackerspace lifecycle
+            </div>
+        </div>
+        <div class="next-section" onclick="goToSection(2)">
+            Continue <i data-lucide="arrow-right" class="icon-sm"></i> Meet the Archetypes
+        </div>
+    </div>
+</section>
+
+<!-- ==================== CH 2: ARCHETYPES ==================== -->
+<section class="section" id="sec-2">
+    <div class="section-inner">
+        <div class="chapter-header">
+            <div class="chapter-num"><i data-lucide="hash" class="icon-sm"></i> Chapter 2</div>
+            <h2 class="chapter-title">The Archetypes</h2>
+        </div>
+        <div class="content">
+            <p>Every hackerspace develops its own culture, but certain <span class="highlight">member types</span> appear again and again. Understanding these helps predict 
+how a community will evolve.</p>
+            
+            <div class="archetype-grid">
+                <div class="archetype" onclick="showArchetype('builder',this)">
+                    <div class="archetype-icon"><i data-lucide="wrench" class="icon"></i></div>
+                    <div class="archetype-name">Builder</div>
+                </div>
+                <div class="archetype" onclick="showArchetype('talker',this)">
+                    <div class="archetype-icon"><i data-lucide="message-circle" class="icon"></i></div>
+                    <div class="archetype-name">Talker</div>
+                </div>
+                <div class="archetype" onclick="showArchetype('lurker',this)">
+                    <div class="archetype-icon"><i data-lucide="eye" class="icon"></i></div>
+                    <div class="archetype-name">Lurker</div>
+                </div>
+                <div class="archetype" onclick="showArchetype('founder',this)">
+                    <div class="archetype-icon"><i data-lucide="star" class="icon"></i></div>
+                    <div class="archetype-name">Founder</div>
+                </div>
+                <div class="archetype" onclick="showArchetype('newbie',this)">
+                    <div class="archetype-icon"><i data-lucide="sprout" class="icon"></i></div>
+                    <div class="archetype-name">Newbie</div>
+                </div>
+                <div class="archetype" onclick="showArchetype('drama',this)">
+                    <div class="archetype-icon"><i data-lucide="flame" class="icon"></i></div>
+                    <div class="archetype-name">Drama</div>
+                </div>
+            </div>
+            
+            <div class="explain" id="archetype-info">
+                <div class="explain-title"><i data-lucide="info" class="icon-sm"></i> Select an archetype</div>
+                Tap any icon above to learn how each type affects hackerspace dynamics, their role in do-ocracy, and the risks they bring.
+            </div>
+        </div>
+        <div class="next-section" onclick="goToSection(3)">
+            Continue <i data-lucide="arrow-right" class="icon-sm"></i> Community Mix Simulator
+        </div>
+    </div>
+</section>
+
+<!-- ==================== CH 2B: MIX SIMULATION ==================== -->
+<section class="section" id="sec-3">
+    <div class="section-inner">
+        <div class="chapter-header">
+            <div class="chapter-num"><i data-lucide="hash" class="icon-sm"></i> Chapter 2b</div>
+            <h2 class="chapter-title">Community Mix</h2>
+        </div>
+        <div class="content">
+            <div class="sim-box">
+                <div class="sim-label"><i data-lucide="sliders-horizontal" class="icon-sm"></i> Simulation: Adjust the Mix</div>
+                
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span class="label-text"><i data-lucide="wrench" class="icon-sm" style="color:var(--accent)"></i> Builders</span>
+                        <span class="slider-value" id="val-builders">3</span>
+                    </div>
+                    <input type="range" id="sl-builders" min="0" max="10" value="3" oninput="updateMix()">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span class="label-text"><i data-lucide="message-circle" class="icon-sm" style="color:var(--accent-purple)"></i> Talkers</span>
+                        <span class="slider-value" id="val-talkers">2</span>
+                    </div>
+                    <input type="range" id="sl-talkers" min="0" max="10" value="2" oninput="updateMix()">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span class="label-text"><i data-lucide="eye" class="icon-sm" style="color:#666"></i> Lurkers</span>
+                        <span class="slider-value" id="val-lurkers">4</span>
+                    </div>
+                    <input type="range" id="sl-lurkers" min="0" max="10" value="4" oninput="updateMix()">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span class="label-text"><i data-lucide="flame" class="icon-sm" style="color:var(--accent-red)"></i> Drama</span>
+                        <span class="slider-value" id="val-drama">1</span>
+                    </div>
+                    <input type="range" id="sl-drama" min="0" max="5" value="1" oninput="updateMix()">
+                </div>
+                
+                <div class="canvas-area" id="mix-canvas"></div>
+                
+                <div class="stats">
+                    <div class="stat"><div class="stat-value" id="mix-prod">65%</div><div class="stat-label">Output</div></div>
+                    <div class="stat"><div class="stat-value" id="mix-conflict">Low</div><div class="stat-label">Conflict</div></div>
+                    <div class="stat"><div class="stat-value" id="mix-sustain">Good</div><div class="stat-label">Sustain</div></div>
+                    <div class="stat"><div class="stat-value" id="mix-culture">Healthy</div><div class="stat-label">Culture</div></div>
+                </div>
+                
+                <div class="insight-box" id="mix-insight">
+                    <i data-lucide="lightbulb" class="icon-sm"></i>
+                    <span><strong>Finding:</strong> Too many talkers without builders leads to endless meetings. Too many lurkers dilutes accountability. Even one toxic 
+member can shift the entire culture.</span>
+                </div>
+            </div>
+        </div>
+        <div class="next-section" onclick="goToSection(4)">
+            Continue <i data-lucide="arrow-right" class="icon-sm"></i> Do-ocracy
+        </div>
+    </div>
+</section>
+
+<!-- ==================== CH 3: DO-OCRACY ==================== -->
+<section class="section" id="sec-4">
+    <div class="section-inner">
+        <div class="chapter-header">
+            <div class="chapter-num"><i data-lucide="hash" class="icon-sm"></i> Chapter 3</div>
+            <h2 class="chapter-title">Do-ocracy: Who Does, Decides</h2>
+        </div>
+        <div class="content">
+            <p><span class="highlight">"Do-ocracy"</span> is a governance model where authority comes from doing. If you want something done, do it yourself. The person 
+organizing the food pool decides what food to buy. The person maintaining the laser cutter sets its rules.</p>
+            
+            <div class="quote">
+                "It is a misconception that, in a do-ocracy, nobody is in charge. The people doing stuff have authority over that project—though non-coercive, and they lose 
+power when they stop doing."
+                <cite>— Hackerspace Blueprint</cite>
+            </div>
+            
+            <div class="explain">
+                <div class="explain-title"><i data-lucide="alert-triangle" class="icon-sm"></i> But Do-ocracy Can Fail</div>
+                Pure do-ocracy has failure modes. Without guardrails, it breaks down as spaces grow.
+            </div>
+            
+            <div class="failure-modes">
+                <div class="failure-card">
+                    <div class="failure-card-icon"><i data-lucide="ban" class="icon-sm"></i></div>
+                    <div class="failure-card-title">Vetocracy</div>
+                    <div class="failure-card-desc">Anyone can block by not doing</div>
+                </div>
+                <div class="failure-card">
+                    <div class="failure-card-icon"><i data-lucide="sparkles" class="icon-sm"></i></div>
+                    <div class="failure-card-title">Glamour Bias</div>
+                    <div class="failure-card-desc">Fun tasks done; boring tasks rot</div>
+                </div>
+                <div class="failure-card">
+                    <div class="failure-card-icon"><i data-lucide="undo-2" class="icon-sm"></i></div>
+                    <div class="failure-card-title">Irreversibility</div>
+                    <div class="failure-card-desc">Can't un-paint a room purple</div>
+                </div>
+            </div>
+        </div>
+        <div class="next-section" onclick="goToSection(5)">
+            Continue <i data-lucide="arrow-right" class="icon-sm"></i> Task Board Simulation
+        </div>
+    </div>
+</section>
+
+<!-- ==================== CH 3B: TASK SIMULATION ==================== -->
+<section class="section" id="sec-5">
+    <div class="section-inner">
+        <div class="chapter-header">
+            <div class="chapter-num"><i data-lucide="hash" class="icon-sm"></i> Chapter 3b</div>
+            <h2 class="chapter-title">Task Board</h2>
+        </div>
+        <div class="content">
+            <div class="sim-box">
+                <div class="sim-label"><i data-lucide="kanban" class="icon-sm"></i> Simulation: Do-ocracy in Action</div>
+                
+                <div class="explain">
+                    <div class="explain-title"><i data-lucide="info" class="icon-sm"></i> Legend</div>
+                    <span style="color:var(--accent-yellow)">Gold</span> = glamorous (gets claimed) · 
+                    <span style="color:var(--text-dim)">Gray</span> = boring (piles up)
+                </div>
+                
+                <div class="task-columns">
+                    <div class="task-col">
+                        <div class="task-col-title"><i data-lucide="circle" class="icon-sm"></i> Todo</div>
+                        <div class="task-list" id="todo-list"></div>
+                    </div>
+                    <div class="task-col">
+                        <div class="task-col-title"><i data-lucide="loader" class="icon-sm"></i> Doing</div>
+                        <div class="task-list" id="doing-list"></div>
+                    </div>
+                    <div class="task-col">
+                        <div class="task-col-title"><i data-lucide="check-circle" class="icon-sm"></i> Done</div>
+                        <div class="task-list" id="done-list"></div>
+                    </div>
+                </div>
+                
+                <div class="controls">
+                    <button class="btn" onclick="simWeek()"><i data-lucide="fast-forward" class="icon-sm"></i> Week</button>
+                    <button class="btn" onclick="addRandomTask()"><i data-lucide="plus" class="icon-sm"></i> Task</button>
+                    <button class="btn" onclick="resetTasks()"><i data-lucide="rotate-ccw" class="icon-sm"></i> Reset</button>
+                </div>
+                
+                <div class="stats">
+                    <div class="stat"><div class="stat-value" id="task-done">0</div><div class="stat-label">Done</div></div>
+                    <div class="stat"><div class="stat-value" id="task-stuck">0</div><div class="stat-label">Stuck</div></div>
+                    <div class="stat"><div class="stat-value" id="task-frust">Low</div><div class="stat-label">Frustration</div></div>
+                    <div class="stat"><div class="stat-value" id="task-week">0</div><div class="stat-label">Week</div></div>
+                </div>
+                
+                <div class="log" id="task-log"><div class="log-entry">Simulation ready...</div></div>
+                
+                <div class="insight-box">
+                    <i data-lucide="lightbulb" class="icon-sm"></i>
+                    <span><strong>Key insight:</strong> Do-ocracy works when builders are present and appreciated. It fails when talkers block without doing, or when no one 
+wants the "boring" tasks like cleaning and admin.</span>
+                </div>
+            </div>
+        </div>
+        <div class="next-section" onclick="goToSection(6)">
+            Continue <i data-lucide="arrow-right" class="icon-sm"></i> Trust Networks
+        </div>
+    </div>
+</section>
+
+<!-- ==================== CH 4: TRUST ==================== -->
+<section class="section" id="sec-6">
+    <div class="section-inner">
+        <div class="chapter-header">
+            <div class="chapter-num"><i data-lucide="hash" class="icon-sm"></i> Chapter 4</div>
+            <h2 class="chapter-title">The Trust Economy</h2>
+        </div>
+        <div class="content">
+            <p>Hackerspaces run on <span class="highlight">trust</span>. Trust that members won't steal tools. Trust that commitments will be kept. Trust that when someone 
+says "I'll handle it," they will.</p>
+            
+            <p>But trust is <span class="highlight">asymmetric</span>: months to build, moments to destroy.</p>
+            
+            <div class="sim-box">
+                <div class="sim-label"><i data-lucide="network" class="icon-sm"></i> Simulation: Trust Dynamics</div>
+                
+                <div class="explain">
+                    <div class="explain-title"><i data-lucide="info" class="icon-sm"></i> How to read this</div>
+                    Circles = members · Lines = trust · <strong>Thicker = more trust</strong><br>
+                    <span style="color:var(--accent)">Green</span> = healthy · 
+                    <span style="color:var(--accent-yellow)">Yellow</span> = shaky · 
+                    <span style="color:var(--accent-red)">Red</span> = broken
+                </div>
+                
+                <div class="canvas-area" style="position:relative;">
+                    <canvas id="trust-canvas"></canvas>
+                    <div class="flash-overlay" id="trust-flash"></div>
+                </div>
+                
+                <div class="controls">
+                    <button class="btn" onclick="trustEvent('good')"><i data-lucide="handshake" class="icon-sm"></i> Help</button>
+                    <button class="btn" onclick="trustEvent('bad')"><i data-lucide="frown" class="icon-sm"></i> Letdown</button>
+                    <button class="btn" onclick="trustEvent('betray')"><i data-lucide="zap" class="icon-sm"></i> Betrayal</button>
+                    <button class="btn" onclick="resetTrust()"><i data-lucide="rotate-ccw" class="icon-sm"></i> Reset</button>
+                </div>
+                
+                <div class="stats">
+                    <div class="stat"><div class="stat-value" id="trust-avg">70%</div><div class="stat-label">Avg Trust</div></div>
+                    <div class="stat"><div class="stat-value" id="trust-var">Low</div><div class="stat-label">Division</div></div>
+                    <div class="stat"><div class="stat-value" id="trust-events">0</div><div class="stat-label">Events</div></div>
+                    <div class="stat"><div class="stat-value" id="trust-health">Good</div><div class="stat-label">Health</div></div>
+                </div>
+                
+                <div class="log" id="trust-log"><div class="log-entry">Tap buttons to simulate trust events...</div></div>
+            </div>
+            
+            <div class="pattern-section">
+                <div class="pattern-card">
+                    <div class="pattern-card-title"><i data-lucide="zap" class="icon-sm"></i> The Betrayal Cascade</div>
+                    <p>When trust is violated publicly, it doesn't just affect two parties. Observers update their beliefs about everyone. One bad actor can tank community 
+trust.</p>
+                </div>
+                <div class="pattern-card">
+                    <div class="pattern-card-title"><i data-lucide="git-branch" class="icon-sm"></i> The Clique Formation</div>
+                    <p>When trust becomes uneven, subgroups form. People prefer working with those they trust. This can be healthy specialization or toxic factionalism.</p>
+                </div>
+                <div class="pattern-card">
+                    <div class="pattern-card-title"><i data-lucide="user-plus" class="icon-sm"></i> The Newcomer Barrier</div>
+                    <p>Established members trust each other. New members start at zero. Without deliberate onboarding, newcomers feel excluded.</p>
+                </div>
+            </div>
+        </div>
+        <div class="next-section" onclick="goToSection(7)">
+            Continue <i data-lucide="arrow-right" class="icon-sm"></i> Conflict
+        </div>
+    </div>
+</section>
+
+<!-- ==================== CH 5: CONFLICT ==================== -->
+<section class="section" id="sec-7">
+    <div class="section-inner">
+        <div class="chapter-header">
+            <div class="chapter-num"><i data-lucide="hash" class="icon-sm"></i> Chapter 5</div>
+            <h2 class="chapter-title">Conflict: Essential vs Inessential</h2>
+        </div>
+        <div class="content">
+            <p>Not all conflict is bad. <span class="highlight">Essential conflict</span> is about genuinely different values, limited resources, or competing visions. It's 
+necessary and productive when handled well.</p>
+            
+            <p><span class="highlight">Inessential conflict</span> is drama. Personalities, not problems. It drains energy without resolving anything.</p>
+            
+            <div class="quote">
+                "Rules are good for working through essential conflict. But don't fall into the trap of thinking good rules can save you from inessential conflict—because 
+it's created by people."
+                <cite>— Hackaday</cite>
+            </div>
+            
+            <div class="explain">
+                <div class="explain-title"><i data-lucide="alert-circle" class="icon-sm"></i> The Missing Stair</div>
+                In many communities, there's a "missing stair"—a person everyone works around. <em>"Don't leave tools near Bob, he takes things."</em> The community adapts 
+to dysfunction rather than fixing it. New members, who don't know to avoid the stair, get hurt.
+            </div>
+        </div>
+        <div class="next-section" onclick="goToSection(8)">
+            Continue <i data-lucide="arrow-right" class="icon-sm"></i> Conflict Scenarios
+        </div>
+    </div>
+</section>
+
+<!-- ==================== CH 5B: CONFLICT SIM ==================== -->
+<section class="section" id="sec-8">
+    <div class="section-inner">
+        <div class="chapter-header">
+            <div class="chapter-num"><i data-lucide="hash" class="icon-sm"></i> Chapter 5b</div>
+            <h2 class="chapter-title">Conflict Scenarios</h2>
+        </div>
+        <div class="content">
+            <div class="sim-box">
+                <div class="sim-label"><i data-lucide="shield-question" class="icon-sm"></i> Interactive: Choose Your Response</div>
+                
+                <div class="scenario-card" id="scenario-card">
+                    <div class="scenario-title" id="scenario-title"><i data-lucide="alert-triangle" class="icon-sm"></i> Loading...</div>
+                    <p id="scenario-desc" style="font-size:0.88rem;color:var(--text-dim);"></p>
+                    <div class="scenario-options" id="scenario-options"></div>
+                </div>
+                
+                <div class="stats">
+                    <div class="stat"><div class="stat-value" id="conflict-harmony">100%</div><div class="stat-label">Harmony</div></div>
+                    <div class="stat"><div class="stat-value" id="conflict-resolved">0</div><div class="stat-label">Resolved</div></div>
+                    <div class="stat"><div class="stat-value" id="conflict-festering">0</div><div class="stat-label">Festering</div></div>
+                    <div class="stat"><div class="stat-value" id="conflict-scenario">1</div><div class="stat-label">Scenario</div></div>
+                </div>
+                
+                <div class="log" id="conflict-log"><div class="log-entry">Choose how to handle each situation...</div></div>
+            </div>
+            
+            <div class="pattern-section">
+                <div class="pattern-card">
+                    <div class="pattern-card-title"><i data-lucide="alert-octagon" class="icon-sm"></i> The Missing Stair</div>
+                    <p>In many communities, there's a "missing stair"—a person everyone works around. <em>"Don't leave your tools near Bob, he takes things." "Don't be 
+alone with Carol, she's... difficult."</em></p>
+                    <p style="margin-top:8px;">The community adapts to the dysfunction rather than addressing it. New members, who don't know to avoid the missing stair, 
+get hurt. The pattern continues.</p>
+                    <p style="margin-top:8px;color:var(--accent);"><strong>Healthy hackerspaces fix the stair.</strong> They have clear codes of conduct and actually 
+enforce them.</p>
+                </div>
+            </div>
+        </div>
+        <div class="next-section" onclick="goToSection(9)">
+            Continue <i data-lucide="arrow-right" class="icon-sm"></i> Governance Models
+        </div>
+    </div>
+</section>
+
+<!-- ==================== CH 6: GOVERNANCE ==================== -->
+<section class="section" id="sec-9">
+    <div class="section-inner">
+        <div class="chapter-header">
+            <div class="chapter-num"><i data-lucide="hash" class="icon-sm"></i> Chapter 6</div>
+            <h2 class="chapter-title">Governance Models</h2>
+        </div>
+        <div class="content">
+            <p>Hackerspaces experiment with different governance structures. Each has tradeoffs:</p>
+            
+            <div class="sim-box">
+                <div class="gov-tabs">
+                    <div class="gov-tab active" onclick="setGov('consensus',this)">Consensus</div>
+                    <div class="gov-tab" onclick="setGov('board',this)">Board</div>
+                    <div class="gov-tab" onclick="setGov('doocracy',this)">Do-ocracy</div>
+                    <div class="gov-tab" onclick="setGov('bdfl',this)">BDFL</div>
+                </div>
+                
+                <div class="explain" id="gov-explain">
+                    <div class="explain-title"><i data-lucide="users" class="icon-sm"></i> Consensus</div>
+                    Everyone must agree (or not block). Very inclusive but slow. One blocker halts everything. Works for small groups.
+                </div>
+                
+                <div class="vote-container">
+                    <div class="vote-title"><i data-lucide="vote" class="icon-sm"></i> <span id="proposal-text">"Buy a $5,000 CNC router"</span></div>
+                    <div class="vote-bar">
+                        <div class="vote-yes" id="vote-yes" style="width:0%"></div>
+                        <div class="vote-no" id="vote-no" style="width:0%"></div>
+                        <div class="vote-pending" id="vote-pending" style="width:100%"></div>
+                    </div>
+                    <div class="vote-legend">
+                        <span>Yes: <span id="v-yes">0</span></span>
+                        <span>No: <span id="v-no">0</span></span>
+                        <span>Pending: <span id="v-pend">12</span></span>
+                    </div>
+                    <div class="vote-result" id="vote-result"></div>
+                </div>
+                
+                <div class="controls">
+                    <button class="btn" onclick="simVote()"><i data-lucide="play" class="icon-sm"></i> Vote</button>
+                    <button class="btn" onclick="newProposal()"><i data-lucide="file-plus" class="icon-sm"></i> New</button>
+                    <button class="btn" onclick="resetVote()"><i data-lucide="rotate-ccw" class="icon-sm"></i> Reset</button>
+                </div>
+                
+                <div class="log" id="gov-log"><div class="log-entry">Select governance model, then simulate...</div></div>
+                
+                <div class="tradeoff-grid" id="gov-tradeoffs">
+                    <div class="tradeoff-item">
+                        <span style="width:70px;font-size:0.7rem;">Speed</span>
+                        <div class="tradeoff-bar"><div class="tradeoff-fill bad" id="tf-speed" style="width:25%"></div></div>
+                    </div>
+                    <div class="tradeoff-item">
+                        <span style="width:70px;font-size:0.7rem;">Inclusive</span>
+                        <div class="tradeoff-bar"><div class="tradeoff-fill good" id="tf-inclusive" style="width:90%"></div></div>
+                    </div>
+                    <div class="tradeoff-item">
+                        <span style="width:70px;font-size:0.7rem;">Scalable</span>
+                        <div class="tradeoff-bar"><div class="tradeoff-fill bad" id="tf-scalable" style="width:20%"></div></div>
+                    </div>
+                    <div class="tradeoff-item">
+                        <span style="width:70px;font-size:0.7rem;">Conflict</span>
+                        <div class="tradeoff-bar"><div class="tradeoff-fill mid" id="tf-conflict" style="width:60%"></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="next-section" onclick="goToSection(10)">
+            Continue <i data-lucide="arrow-right" class="icon-sm"></i> The Lifecycle
+        </div>
+    </div>
+</section>
+
+<!-- ==================== CH 7: LIFECYCLE ==================== -->
+<section class="section" id="sec-10">
+    <div class="section-inner">
+        <div class="chapter-header">
+            <div class="chapter-num"><i data-lucide="hash" class="icon-sm"></i> Chapter 7</div>
+            <h2 class="chapter-title">The Sustainability Cycle</h2>
+        </div>
+        <div class="content">
+            <p>Hackerspaces follow a <span class="highlight">predictable lifecycle</span>. Understanding it helps you see where your community stands—and what's coming.</p>
+            
+            <div class="sim-box">
+                <div class="sim-label"><i data-lucide="refresh-cw" class="icon-sm"></i> Interactive: Lifecycle Phases</div>
+                
+                <div class="lifecycle-track" id="lifecycle">
+                    <div class="phase active" onclick="setPhase(0)">
+                        <div class="phase-dot"><i data-lucide="sprout" class="icon-sm"></i></div>
+                        <div class="phase-name">Found</div>
+                    </div>
+                    <div class="phase" onclick="setPhase(1)">
+                        <div class="phase-dot"><i data-lucide="trending-up" class="icon-sm"></i></div>
+                        <div class="phase-name">Grow</div>
+                    </div>
+                    <div class="phase" onclick="setPhase(2)">
+                        <div class="phase-dot"><i data-lucide="clipboard-list" class="icon-sm"></i></div>
+                        <div class="phase-name">Structure</div>
+                    </div>
+                    <div class="phase" onclick="setPhase(3)">
+                        <div class="phase-dot"><i data-lucide="building" class="icon-sm"></i></div>
+                        <div class="phase-name">Mature</div>
+                    </div>
+                    <div class="phase" onclick="setPhase(4)">
+                        <div class="phase-dot"><i data-lucide="zap" class="icon-sm"></i></div>
+                        <div class="phase-name">Crisis</div>
+                    </div>
+                    <div class="phase" onclick="setPhase(5)">
+                        <div class="phase-dot"><i data-lucide="rotate-cw" class="icon-sm"></i></div>
+                        <div class="phase-name">Renew?</div>
+                    </div>
+                </div>
+                
+                <div class="explain" id="phase-explain">
+                    <div class="explain-title"><i data-lucide="sprout" class="icon-sm"></i> Phase 1: Founding</div>
+                    Small group of motivated founders with shared vision. High energy, high trust, informal governance. Everyone knows everyone.
+                </div>
+                
+                <div class="controls">
+                    <button class="btn" onclick="playLifecycle()"><i data-lucide="play" class="icon-sm"></i> Auto-Play</button>
+                    <button class="btn" onclick="pauseLifecycle()"><i data-lucide="pause" class="icon-sm"></i> Pause</button>
+                    <button class="btn" onclick="resetLifecycle()"><i data-lucide="rotate-ccw" class="icon-sm"></i> Reset</button>
+                </div>
+                
+                <div class="stats">
+                    <div class="stat"><div class="stat-value" id="lc-members">5</div><div class="stat-label">Members</div></div>
+                    <div class="stat"><div class="stat-value" id="lc-energy">High</div><div class="stat-label">Energy</div></div>
+                    <div class="stat"><div class="stat-value" id="lc-struct">None</div><div class="stat-label">Structure</div></div>
+                    <div class="stat"><div class="stat-value" id="lc-risk">Low</div><div class="stat-label">Risk</div></div>
+                </div>
+            </div>
+            
+            <div class="pattern-section">
+                <div class="pattern-card">
+                    <div class="pattern-card-title"><i data-lucide="battery-low" class="icon-sm"></i> The Burnout Spiral</div>
+                    <p>The most common killer of hackerspaces isn't money—it's volunteer burnout. The pattern:</p>
+                    <ol style="margin:10px 0 0 20px;font-size:0.85rem;color:var(--text-dim);">
+                        <li>Small group does most of the work</li>
+                        <li>They get tired but feel obligated to continue</li>
+                        <li>Quality drops, resentment builds</li>
+                        <li>They leave suddenly (or explode)</li>
+                        <li>Critical knowledge and energy leaves with them</li>
+                        <li>Space struggles or dies</li>
+                    </ol>
+                    <p style="margin-top:10px;color:var(--accent);"><strong>Prevention requires:</strong> intentional succession planning, distributing knowledge, and 
+making it okay to step back.</p>
+                </div>
+            </div>
+        </div>
+        <div class="next-section" onclick="goToSection(11)">
+            Continue <i data-lucide="arrow-right" class="icon-sm"></i> Build Your Space
+        </div>
+    </div>
+</section>
+
+<!-- ==================== CH 8: SANDBOX ==================== -->
+<section class="section" id="sec-11">
+    <div class="section-inner">
+        <div class="chapter-header">
+            <div class="chapter-num"><i data-lucide="hash" class="icon-sm"></i> Chapter 8</div>
+            <h2 class="chapter-title">Sandbox: Build Your Space</h2>
+        </div>
+        <div class="content">
+            <div class="sim-box">
+                <div class="sim-label"><i data-lucide="settings-2" class="icon-sm"></i> Full Simulation</div>
+                
+                <div class="config-grid">
+                    <div class="config-item" style="grid-column: span 2;">
+                        <label>Governance Model</label>
+                        <select id="sb-gov" class="config-select">
+                            <option value="consensus">Consensus</option>
+                            <option value="board" selected>Board + Do-ocracy</option>
+                            <option value="doocracy">Pure Do-ocracy</option>
+                            <option value="bdfl">BDFL</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span class="label-text"><i data-lucide="users" class="icon-sm"></i> Starting Members</span>
+                        <span class="slider-value" id="sb-mem-val">15</span>
+                    </div>
+                    <input type="range" id="sb-mem-sl" min="5" max="50" value="15" oninput="document.getElementById('sb-mem-val').textContent=this.value">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span class="label-text"><i data-lucide="wrench" class="icon-sm"></i> Builder Ratio</span>
+                        <span class="slider-value" id="sb-build-val">30%</span>
+                    </div>
+                    <input type="range" id="sb-build-sl" min="10" max="60" value="30" oninput="document.getElementById('sb-build-val').textContent=this.value+'%'">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span class="label-text"><i data-lucide="shield" class="icon-sm"></i> Code of Conduct Strength</span>
+                        <span class="slider-value" id="sb-coc-val">50%</span>
+                    </div>
+                    <input type="range" id="sb-coc-sl" min="0" max="100" value="50" oninput="document.getElementById('sb-coc-val').textContent=this.value+'%'">
+                </div>
+                
+                <div class="controls">
+                    <button class="btn" onclick="startSandbox()"><i data-lucide="play" class="icon-sm"></i> Run</button>
+                    <button class="btn" onclick="pauseSandbox()"><i data-lucide="pause" class="icon-sm"></i> Pause</button>
+                    <button class="btn" onclick="resetSandbox()"><i data-lucide="rotate-ccw" class="icon-sm"></i> Reset</button>
+                </div>
+                <div class="controls">
+                    <button class="btn btn-outline" onclick="triggerEvent('drama')"><i data-lucide="zap" class="icon-sm"></i> Drama</button>
+                    <button class="btn btn-outline" onclick="triggerEvent('growth')"><i data-lucide="trending-up" class="icon-sm"></i> Growth</button>
+                    <button class="btn btn-outline" onclick="triggerEvent('burnout')"><i data-lucide="battery-low" class="icon-sm"></i> Burnout</button>
+                </div>
+                
+                <div id="sb-status" class="status-banner">
+                    <i data-lucide="settings" class="icon-sm"></i> Configure and hit Run
+                </div>
+                
+                <div class="stats">
+                    <div class="stat"><div class="stat-value" id="sb-members">15</div><div class="stat-label">Members</div></div>
+                    <div class="stat"><div class="stat-value" id="sb-trust">75%</div><div class="stat-label">Trust</div></div>
+                    <div class="stat"><div class="stat-value" id="sb-output">60%</div><div class="stat-label">Output</div></div>
+                    <div class="stat"><div class="stat-value" id="sb-year">0</div><div class="stat-label">Year</div></div>
+                </div>
+                
+                <div class="log" id="sb-log" style="max-height:70px;"><div class="log-entry">Ready to simulate...</div></div>
+            </div>
+        </div>
+        <div class="next-section" onclick="goToSection(12)">
+            Continue <i data-lucide="arrow-right" class="icon-sm"></i> Key Lessons
+        </div>
+    </div>
+</section>
+
+<!-- ==================== CONCLUSION ==================== -->
+<section class="section" id="sec-12">
+    <div class="section-inner">
+        <div class="chapter-header">
+            <div class="chapter-num"><i data-lucide="award" class="icon-sm"></i> Conclusion</div>
+            <h2 class="chapter-title">Key Lessons</h2>
+        </div>
+        <div class="content">
+            <div class="explain">
+                <div class="explain-title"><i data-lucide="heart" class="icon-sm"></i> 1. Culture beats structure</div>
+                A healthy culture with minimal rules outperforms elaborate bylaws with toxic people.
+            </div>
+            
+            <div class="explain">
+                <div class="explain-title"><i data-lucide="shield" class="icon-sm"></i> 2. Do-ocracy needs guardrails</div>
+                Pure do-ocracy works for small groups. Growing spaces need mechanisms for irreversible decisions and conflict resolution.
+            </div>
+            
+            <div class="explain">
+                <div class="explain-title"><i data-lucide="handshake" class="icon-sm"></i> 3. Trust is the real currency</div>
+                Everything else—tools, space, governance—depends on members trusting each other.
+            </div>
+            
+            <div class="explain">
+                <div class="explain-title"><i data-lucide="construction" class="icon-sm"></i> 4. Fix the missing stairs</div>
+                Communities that tolerate bad actors lose good members. Rules are meaningless without enforcement.
+            </div>
+            
+            <div class="explain">
+                <div class="explain-title"><i data-lucide="users" class="icon-sm"></i> 5. Plan for succession</div>
+                The biggest risk isn't money—it's losing key volunteers. Distribute knowledge. Make it okay to step back.
+            </div>
+            
+            <div class="quote">
+                "In the end, running a hackerspace is an HR problem. Keep good people active and happy; warn and then prune disruptive individuals."
+                <cite>— Hackaday</cite>
+            </div>
+            
+            <p style="text-align:center; margin-top:24px; color:var(--text-dim);">
+                Thanks for exploring. Now go build something—in code, in hardware, or in community.
+            </p>
+        </div>
+        <div class="next-section" onclick="goToSection(0)">
+            <i data-lucide="arrow-up" class="icon-sm"></i> Back to Start
+        </div>
+    </div>
+</section>
+
+<footer>
+    <p>Built with care for maker communities everywhere</p>
+    <p style="margin-top:8px;">Inspired by <a href="https://ncase.me/trust/" target="_blank">The Evolution of Trust</a> by Nicky Case</p>
+    <p style="margin-top:8px; font-size:0.75rem;">Sources: Hackerspace Blueprint, Noisebridge Wiki, Hackaday, P2P Foundation</p>
+</footer>
+
+<script>
+// Initialize Lucide icons
+lucide.createIcons();
+
+// ==========================================
+// NAVIGATION
+// ==========================================
+const totalSections = 13;
+
+function goToSection(n) {
+    document.getElementById(`sec-${n}`).scrollIntoView({ behavior: 'smooth' });
+}
+
+function createNavDots() {
+    const nav = document.getElementById('navDots');
+    for (let i = 0; i < totalSections; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+        dot.onclick = () => goToSection(i);
+        nav.appendChild(dot);
+    }
+}
+
+function updateNavDots() {
+    const scrollY = window.scrollY;
+    const winH = window.innerHeight;
+    const current = Math.round(scrollY / winH);
+    document.querySelectorAll('.nav-dot').forEach((d, i) => d.classList.toggle('active', i === current));
+}
+
+window.addEventListener('scroll', updateNavDots);
+createNavDots();
+
+// ==========================================
+// ARCHETYPES
+// ==========================================
+const archetypes = {
+    builder: { title: "The Builder", icon: "wrench", desc: "Does the work. Ships projects. Fixes things without being asked. The backbone of any functioning hackerspace. 
+<strong>In do-ocracy:</strong> Gains authority naturally. <strong>Risk:</strong> Burns out if not appreciated." },
+    talker: { title: "The Talker", icon: "message-circle", desc: "Attends every meeting. Has opinions on everything. Rarely finishes projects. <strong>In 
+do-ocracy:</strong> Has little power unless consensus system. <strong>Risk:</strong> Bikeshedding—endless debate on trivials." },
+    lurker: { title: "The Lurker", icon: "eye", desc: "Pays dues reliably. Shows up occasionally. Doesn't volunteer. <strong>In do-ocracy:</strong> Neither helps nor hurts. 
+<strong>Risk:</strong> Too many lurkers dilutes accountability." },
+    founder: { title: "The Founder", icon: "star", desc: "Built this place. Carries institutional memory. May hold strong opinions. <strong>In do-ocracy:</strong> Had 
+legitimate authority. <strong>Risk:</strong> Founder's syndrome blocks evolution." },
+    newbie: { title: "The Newbie", icon: "sprout", desc: "Excited and eager. Fresh perspective. Doesn't know unwritten rules. <strong>In do-ocracy:</strong> Must earn trust 
+first. <strong>Risk:</strong> Vulnerable to missing stairs." },
+    drama: { title: "The Drama", icon: "flame", desc: "Creates conflict. May be brilliant but toxic. Tests every boundary. <strong>In do-ocracy:</strong> May do impressive 
+work but damages trust. <strong>Risk:</strong> One bad actor can destroy a community." }
+};
+
+function showArchetype(type, el) {
+    const a = archetypes[type];
+    document.getElementById('archetype-info').innerHTML = `
+        <div class="explain-title"><i data-lucide="${a.icon}" class="icon-sm"></i> ${a.title}</div>
+        ${a.desc}
+    `;
+    lucide.createIcons();
+    document.querySelectorAll('.archetype').forEach(x => x.classList.remove('selected'));
+    el.classList.add('selected');
+}
+
+// ==========================================
+// MIX SIMULATION
+// ==========================================
+function updateMix() {
+    const b = parseInt(document.getElementById('sl-builders').value);
+    const t = parseInt(document.getElementById('sl-talkers').value);
+    const l = parseInt(document.getElementById('sl-lurkers').value);
+    const d = parseInt(document.getElementById('sl-drama').value);
+    
+    document.getElementById('val-builders').textContent = b;
+    document.getElementById('val-talkers').textContent = t;
+    document.getElementById('val-lurkers').textContent = l;
+    document.getElementById('val-drama').textContent = d;
+    
+    renderMixCanvas(b, t, l, d);
+    
+    const total = b + t + l + d || 1;
+    const br = b / total, dr = d / total, tr = t / total;
+    
+    const prod = Math.max(0, Math.min(100, Math.round(br * 120 - dr * 60)));
+    const conflict = dr > 0.2 ? 'High' : dr > 0.1 ? 'Med' : 'Low';
+    const sustain = b < 2 ? 'Critical' : br < 0.2 ? 'Poor' : 'Good';
+    const culture = dr > 0.15 ? 'Toxic' : tr > br ? 'Talky' : 'Healthy';
+    
+    document.getElementById('mix-prod').textContent = prod + '%';
+    document.getElementById('mix-conflict').textContent = conflict;
+    document.getElementById('mix-conflict').style.color = conflict === 'High' ? 'var(--accent-red)' : conflict === 'Med' ? 'var(--accent-yellow)' : 'var(--accent)';
+    document.getElementById('mix-sustain').textContent = sustain;
+    document.getElementById('mix-sustain').style.color = sustain === 'Critical' ? 'var(--accent-red)' : sustain === 'Poor' ? 'var(--accent-yellow)' : 'var(--accent)';
+    document.getElementById('mix-culture').textContent = culture;
+    document.getElementById('mix-culture').style.color = culture === 'Toxic' ? 'var(--accent-red)' : 'var(--accent)';
+    
+    // Dynamic insight
+    let insight = '';
+    const lr = l / total;
+    if (dr > 0.15) insight = 'Even one drama member is shifting the entire culture. Consider whether they bring enough value to offset the cost.';
+    else if (br < 0.2) insight = 'Not enough builders! All talk, no action. The space will stagnate without people who ship.';
+    else if (tr > br) insight = 'Too many talkers without builders leads to endless meetings and no output.';
+    else if (lr > 0.5) insight = 'Too many lurkers dilutes accountability. The active few carry all the weight.';
+    else insight = 'A healthy mix. Builders do work, talkers spread ideas, lurkers provide stability.';
+    
+    document.getElementById('mix-insight').innerHTML = `<i data-lucide="lightbulb" class="icon-sm"></i><span><strong>Finding:</strong> ${insight}</span>`;
+    lucide.createIcons();
+}
+
+function renderMixCanvas(b, t, l, d) {
+    const c = document.getElementById('mix-canvas');
+    c.innerHTML = '';
+    const icons = { builder: 'wrench', talker: 'message-circle', lurker: 'eye', drama: 'flame' };
+    const colors = { builder: 'var(--accent)', talker: 'var(--accent-purple)', lurker: '#555', drama: 'var(--accent-red)' };
+    const members = [
+        ...Array(b).fill('builder'),
+        ...Array(t).fill('talker'),
+        ...Array(l).fill('lurker'),
+        ...Array(d).fill('drama')
+    ];
+    const cols = Math.ceil(Math.sqrt(members.length)) || 1;
+    members.forEach((type, i) => {
+        const dot = document.createElement('div');
+        dot.className = `member-dot ${type}`;
+        dot.innerHTML = `<i data-lucide="${icons[type]}" class="icon-sm" style="color:#fff"></i>`;
+        dot.style.left = (20 + (i % cols) * 45 + Math.random() * 10) + 'px';
+        dot.style.top = (15 + Math.floor(i / cols) * 45 + Math.random() * 10) + 'px';
+        c.appendChild(dot);
+    });
+    lucide.createIcons();
+}
+
+setTimeout(updateMix, 300);
+
+// ==========================================
+// TASK SIMULATION
+// ==========================================
+let tasks = [], taskWeek = 0, taskFrust = 0, doneCount = 0;
+
+const taskTemplates = [
+    { name: 'Fix 3D printer', glam: 'high' },
+    { name: 'Build LED sign', glam: 'high' },
+    { name: 'Teach workshop', glam: 'high' },
+    { name: 'Clean bathroom', glam: 'low' },
+    { name: 'Take out trash', glam: 'low' },
+    { name: 'Pay bills', glam: 'low' },
+    { name: 'Update wiki', glam: 'low' },
+    { name: 'Organize tools', glam: 'med' },
+    { name: 'Stock supplies', glam: 'med' }
+];
+
+function addRandomTask() {
+    const t = taskTemplates[Math.floor(Math.random() * taskTemplates.length)];
+    tasks.push({ ...t, status: 'todo', age: 0 });
+    renderTasks();
+    logTask(`New: "${t.name}"`, 'warn');
+}
+
+function simWeek() {
+    taskWeek++;
+    tasks.forEach(t => {
+        if (t.status === 'todo') {
+            t.age++;
+            const chance = t.glam === 'high' ? 0.5 : t.glam === 'med' ? 0.25 : 0.08;
+            if (Math.random() < chance) {
+                t.status = 'doing';
+                logTask(`Claimed: "${t.name}"`, 'good');
+            } else if (t.age > 2 && t.glam === 'low') {
+                taskFrust += 15;
+                logTask(`"${t.name}" still stuck...`, 'bad');
+            }
+        } else if (t.status === 'doing' && Math.random() > 0.4) {
+            t.status = 'done';
+            doneCount++;
+            logTask(`Done: "${t.name}"`, 'good');
+        }
+    });
+    if (Math.random() > 0.6) addRandomTask();
+    taskFrust = Math.max(0, Math.min(100, taskFrust - 5));
+    renderTasks();
+    updateTaskStats();
+}
+
+function renderTasks() {
+    ['todo', 'doing', 'done'].forEach(s => {
+        const list = document.getElementById(`${s}-list`);
+        list.innerHTML = '';
+        tasks.filter(t => t.status === s).slice(0, 4).forEach((t, idx) => {
+            const div = document.createElement('div');
+            div.className = `task glamour-${t.glam}`;
+            if (s === 'todo') {
+                div.innerHTML = `<span>${t.name}</span><button class="claim-btn" onclick="claimTask(${tasks.indexOf(t)})">Claim</button>`;
+            } else {
+                div.textContent = t.name;
+            }
+            list.appendChild(div);
+        });
+    });
+}
+
+function claimTask(idx) {
+    if (tasks[idx] && tasks[idx].status === 'todo') {
+        tasks[idx].status = 'doing';
+        logTask(`You claimed: "${tasks[idx].name}"`, 'good');
+        renderTasks();
+        updateTaskStats();
+    }
+}
+
+function updateTaskStats() {
+    document.getElementById('task-done').textContent = doneCount;
+    document.getElementById('task-stuck').textContent = tasks.filter(t => t.status === 'todo' && t.age > 2).length;
+    document.getElementById('task-week').textContent = taskWeek;
+    const fLabel = taskFrust < 30 ? 'Low' : taskFrust < 60 ? 'Med' : 'High';
+    document.getElementById('task-frust').textContent = fLabel;
+    document.getElementById('task-frust').style.color = fLabel === 'High' ? 'var(--accent-red)' : fLabel === 'Med' ? 'var(--accent-yellow)' : 'var(--accent)';
+}
+
+function resetTasks() {
+    tasks = []; taskWeek = 0; taskFrust = 0; doneCount = 0;
+    for (let i = 0; i < 4; i++) addRandomTask();
+    document.getElementById('task-log').innerHTML = '<div class="log-entry">Reset. New tasks added.</div>';
+    updateTaskStats();
+}
+
+function logTask(msg, type) {
+    const log = document.getElementById('task-log');
+    const e = document.createElement('div');
+    e.className = `log-entry ${type}`;
+    e.textContent = `W${taskWeek}: ${msg}`;
+    log.insertBefore(e, log.firstChild);
+    if (log.children.length > 8) log.removeChild(log.lastChild);
+}
+
+setTimeout(resetTasks, 400);
+
+// ==========================================
+// TRUST SIMULATION
+// ==========================================
+let trustNodes = [], trustEventCount = 0, highlighted = [];
+
+function initTrust() {
+    const canvas = document.getElementById('trust-canvas');
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = rect.width;
+    canvas.height = rect.height;
+    
+    trustNodes = [];
+    const types = ['wrench', 'wrench', 'message-circle', 'eye', 'sprout', 'star', 'flame'];
+    const cx = canvas.width / 2, cy = canvas.height / 2;
+    const r = Math.min(cx, cy) - 40;
+    
+    types.forEach((type, i) => {
+        const a = (i / types.length) * Math.PI * 2 - Math.PI / 2;
+        trustNodes.push({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r, type, trust: {} });
+    });
+    
+    for (let i = 0; i < trustNodes.length; i++)
+        for (let j = 0; j < trustNodes.length; j++)
+            if (i !== j) trustNodes[i].trust[j] = 65 + Math.random() * 15;
+    
+    trustEventCount = 0;
+    highlighted = [];
+    drawTrust();
+}
+
+function drawTrust() {
+    const canvas = document.getElementById('trust-canvas');
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#0d0d0d';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    // Lines
+    for (let i = 0; i < trustNodes.length; i++) {
+        for (let j = i + 1; j < trustNodes.length; j++) {
+            const t = (trustNodes[i].trust[j] + trustNodes[j].trust[i]) / 2;
+            if (t > 15) {
+                ctx.beginPath();
+                ctx.moveTo(trustNodes[i].x, trustNodes[i].y);
+                ctx.lineTo(trustNodes[j].x, trustNodes[j].y);
+                ctx.strokeStyle = t > 60 ? '#00d4aa' : t > 40 ? '#ffd166' : '#ef476f';
+                ctx.lineWidth = Math.max(1, t / 18);
+                ctx.globalAlpha = Math.max(0.25, t / 100);
+                ctx.stroke();
+            }
+        }
+    }
+    ctx.globalAlpha = 1;
+    
+    // Nodes
+    trustNodes.forEach((n, idx) => {
+        const hl = highlighted.includes(idx);
+        if (hl) {
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, 30, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255,107,53,0.25)';
+            ctx.fill();
+        }
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, 22, 0, Math.PI * 2);
+        ctx.fillStyle = hl ? '#ff6b35' : '#1a1a1a';
+        ctx.fill();
+        ctx.strokeStyle = hl ? '#ff6b35' : '#00d4aa';
+        ctx.lineWidth = hl ? 3 : 2;
+        ctx.stroke();
+    });
+    
+    updateTrustStats();
+}
+
+function showFlash(msg, color) {
+    const f = document.getElementById('trust-flash');
+    f.innerHTML = msg;
+    f.style.color = color;
+    f.style.background = `radial-gradient(ellipse at center, ${color}20 0%, transparent 70%)`;
+    f.classList.add('show');
+    setTimeout(() => f.classList.remove('show'), 1500);
+}
+
+function trustEvent(type) {
+    const i = Math.floor(Math.random() * trustNodes.length);
+    let j = Math.floor(Math.random() * trustNodes.length);
+    while (j === i) j = Math.floor(Math.random() * trustNodes.length);
+    
+    highlighted = [i, j];
+    trustEventCount++;
+    
+    if (type === 'good') {
+        const gain = 8 + Math.floor(Math.random() * 7);
+        trustNodes[i].trust[j] = Math.min(100, trustNodes[i].trust[j] + gain);
+        trustNodes[j].trust[i] = Math.min(100, trustNodes[j].trust[i] + gain * 0.6);
+        showFlash(`<i data-lucide="handshake" style="width:32px;height:32px;"></i><br>Member helped another<br><strong>Trust +${gain}</strong>`, 'var(--accent)');
+        logTrust(`Help given → Trust +${gain}`, 'good');
+    } else if (type === 'bad') {
+        const loss = 10 + Math.floor(Math.random() * 8);
+        trustNodes[i].trust[j] = Math.max(0, trustNodes[i].trust[j] - loss);
+        showFlash(`<i data-lucide="frown" style="width:32px;height:32px;"></i><br>Commitment broken<br><strong>Trust −${loss}</strong>`, 'var(--accent-yellow)');
+        logTrust(`Letdown → Trust −${loss}`, 'warn');
+    } else {
+        const loss = 35 + Math.floor(Math.random() * 15);
+        trustNodes[i].trust[j] = Math.max(0, trustNodes[i].trust[j] - loss);
+        trustNodes[j].trust[i] = Math.max(0, trustNodes[j].trust[i] - loss - 10);
+        trustNodes.forEach((n, k) => {
+            if (k !== i && k !== j) {
+                n.trust[i] = Math.max(0, n.trust[i] - 12);
+                highlighted.push(k);
+            }
+        });
+        showFlash(`<i data-lucide="zap" style="width:32px;height:32px;"></i><br><strong>BETRAYAL</strong><br>Everyone saw. Ripple effect.`, 'var(--accent-red)');
+        logTrust(`BETRAYAL! Ripple effect across network.`, 'bad');
+    }
+    
+    drawTrust();
+    lucide.createIcons();
+    setTimeout(() => { highlighted = []; drawTrust(); }, 1800);
+}
+
+function updateTrustStats() {
+    let total = 0, count = 0, vals = [];
+    trustNodes.forEach(n => Object.values(n.trust).forEach(t => { total += t; vals.push(t); count++; }));
+    const avg = Math.round(total / count);
+    const variance = vals.reduce((s, t) => s + Math.pow(t - avg, 2), 0) / count;
+    document.getElementById('trust-avg').textContent = avg + '%';
+    document.getElementById('trust-avg').style.color = avg > 60 ? 'var(--accent)' : avg > 40 ? 'var(--accent-yellow)' : 'var(--accent-red)';
+    const div = variance > 400 ? 'High' : variance > 200 ? 'Med' : 'Low';
+    document.getElementById('trust-var').textContent = div;
+    document.getElementById('trust-var').style.color = div === 'High' ? 'var(--accent-red)' : div === 'Med' ? 'var(--accent-yellow)' : 'var(--accent)';
+    document.getElementById('trust-events').textContent = trustEventCount;
+    const health = avg > 60 ? 'Good' : avg > 40 ? 'Shaky' : 'Crisis';
+    document.getElementById('trust-health').textContent = health;
+    document.getElementById('trust-health').style.color = health === 'Good' ? 'var(--accent)' : health === 'Shaky' ? 'var(--accent-yellow)' : 'var(--accent-red)';
+}
+
+function resetTrust() {
+    initTrust();
+    document.getElementById('trust-log').innerHTML = '<div class="log-entry">Trust network reset.</div>';
+}
+
+function logTrust(msg, type) {
+    const log = document.getElementById('trust-log');
+    const e = document.createElement('div');
+    e.className = `log-entry ${type}`;
+    e.textContent = msg;
+    log.insertBefore(e, log.firstChild);
+    if (log.children.length > 6) log.removeChild(log.lastChild);
+}
+
+setTimeout(initTrust, 500);
+window.addEventListener('resize', () => { if (document.getElementById('trust-canvas')) initTrust(); });
+
+// ==========================================
+// CONFLICT SCENARIOS
+// ==========================================
+const scenarios = [
+    { title: "The Tool Hog", desc: "A member monopolizes the laser cutter for weeks on personal projects. Others are frustrated but no one's said anything.", options: [
+        { text: "Have a direct conversation", effect: { h: -5, r: 1, f: 0 }, msg: "Awkward but effective. Problem addressed." },
+        { text: "Put up passive-aggressive signs", effect: { h: -15, r: 0, f: 1 }, msg: "Signs ignored. Resentment builds." },
+        { text: "Enforce a scheduling policy", effect: { h: -10, r: 1, f: 0 }, msg: "Fair rules applied. Some grumbling." },
+        { text: "Ignore it and hope it resolves", effect: { h: -20, r: 0, f: 1 }, msg: "Others leave. The stair stays missing." }
+    ]},
+    { title: "The Proposal Block", desc: "Someone blocks a $500 equipment purchase because they 'don't think we need it'—but won't propose an alternative.", options: [
+        { text: "Require a counter-proposal", effect: { h: 5, r: 1, f: 0 }, msg: "Constructive debate. Modified proposal passes." },
+        { text: "Override with supermajority", effect: { h: -15, r: 1, f: 0 }, msg: "Blocker feels unheard. Equipment acquired." },
+        { text: "Table indefinitely", effect: { h: -10, r: 0, f: 1 }, msg: "Decision paralysis. Energy wasted." },
+        { text: "Private mediation", effect: { h: 0, r: 1, f: 0 }, msg: "Underlying concerns surface. Compromise found." }
+    ]},
+    { title: "The Harassment Report", desc: "A member reports that another made them uncomfortable with persistent unwanted attention.", options: [
+        { text: "Formal investigation", effect: { h: -5, r: 1, f: 0 }, msg: "Process followed. Community sees action." },
+        { text: "Tell them to work it out", effect: { h: -30, r: 0, f: 1 }, msg: "Victim leaves. Harasser stays. Others notice." },
+        { text: "Quiet warning to accused", effect: { h: -15, r: 0, f: 1 }, msg: "Behavior continues. Pattern emerges." },
+        { text: "Temp ban pending review", effect: { h: -10, r: 1, f: 0 }, msg: "Safety prioritized. Clear process." }
+    ]},
+    { title: "The Founder's Veto", desc: "A founding member blocks changes to 'their' area, even though they rarely use it anymore.", options: [
+        { text: "Honor legacy, negotiate", effect: { h: 5, r: 1, f: 0 }, msg: "Founder feels respected. Compromise found." },
+        { text: "Override—do-ocracy rules", effect: { h: -20, r: 1, f: 0 }, msg: "Founder storms off. Memory lost." },
+        { text: "Create transition role", effect: { h: 10, r: 1, f: 0 }, msg: "Founder becomes advisor. Everyone wins." },
+        { text: "Wait them out", effect: { h: -10, r: 0, f: 1 }, msg: "Stagnation. New members frustrated." }
+    ]}
+];
+
+let conflictIdx = 0, conflictStats = { h: 100, r: 0, f: 0 };
+
+function loadScenario() {
+    const s = scenarios[conflictIdx % scenarios.length];
+    document.getElementById('scenario-title').innerHTML = `<i data-lucide="alert-triangle" class="icon-sm"></i> ${s.title}`;
+    document.getElementById('scenario-desc').textContent = s.desc;
+    const opts = document.getElementById('scenario-options');
+    opts.innerHTML = '';
+    s.options.forEach((o, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'scenario-btn';
+        btn.innerHTML = `<i data-lucide="chevron-right" class="icon-sm"></i> ${o.text}`;
+        btn.onclick = () => chooseOption(o);
+        opts.appendChild(btn);
+    });
+    document.getElementById('conflict-scenario').textContent = (conflictIdx % scenarios.length) + 1;
+    lucide.createIcons();
+}
+
+function chooseOption(o) {
+    conflictStats.h = Math.max(0, Math.min(100, conflictStats.h + o.effect.h));
+    conflictStats.r += o.effect.r;
+    conflictStats.f += o.effect.f;
+    logConflict(o.msg, o.effect.h >= 0 ? 'good' : 'bad');
+    updateConflictStats();
+    conflictIdx++;
+    setTimeout(loadScenario, 1200);
+}
+
+function updateConflictStats() {
+    document.getElementById('conflict-harmony').textContent = conflictStats.h + '%';
+    document.getElementById('conflict-harmony').style.color = conflictStats.h > 60 ? 'var(--accent)' : conflictStats.h > 40 ? 'var(--accent-yellow)' : 'var(--accent-red)';
+    document.getElementById('conflict-resolved').textContent = conflictStats.r;
+    document.getElementById('conflict-festering').textContent = conflictStats.f;
+}
+
+function logConflict(msg, type) {
+    const log = document.getElementById('conflict-log');
+    const e = document.createElement('div');
+    e.className = `log-entry ${type}`;
+    e.textContent = msg;
+    log.insertBefore(e, log.firstChild);
+    if (log.children.length > 6) log.removeChild(log.lastChild);
+}
+
+setTimeout(loadScenario, 600);
+
+// ==========================================
+// GOVERNANCE
+// ==========================================
+const govModels = {
+    consensus: { title: 'Consensus', icon: 'users', desc: 'Everyone must agree (or not block). Very inclusive but slow. One blocker halts everything. Works for small 
+groups.', block: 0.35, speed: 0.25 },
+    board: { title: 'Board + Do-ocracy', icon: 'briefcase', desc: 'Elected board handles conflict & infrastructure. Day-to-day is do-ocracy. Balanced for medium spaces.', 
+block: 0.1, speed: 0.6 },
+    doocracy: { title: 'Pure Do-ocracy', icon: 'hammer', desc: 'Whoever does the work decides. Very fast but messy for conflict. Only for reversible decisions.', block: 
+0.05, speed: 0.9 },
+    bdfl: { title: 'BDFL', icon: 'crown', desc: 'Benevolent Dictator For Life has final say. Efficient but single point of failure. Founder-led spaces.', block: 0.02, 
+speed: 1.0 }
+};
+
+let currentGov = 'consensus', voteState = { yes: 0, no: 0, pend: 12, result: null };
+const proposals = ["Buy a $5,000 CNC router", "Change meeting day", "Accept corporate sponsorship", "Ban a problematic member", "Raise dues by $10", "Install security 
+cameras"];
+
+function setGov(type, el) {
+    currentGov = type;
+    document.querySelectorAll('.gov-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    const m = govModels[type];
+    document.getElementById('gov-explain').innerHTML = `<div class="explain-title"><i data-lucide="${m.icon}" class="icon-sm"></i> ${m.title}</div>${m.desc}`;
+    
+    // Update tradeoff bars
+    const tradeoffs = {
+        consensus: { speed: 25, inclusive: 95, scalable: 20, conflict: 60 },
+        board: { speed: 60, inclusive: 70, scalable: 80, conflict: 40 },
+        doocracy: { speed: 95, inclusive: 50, scalable: 60, conflict: 70 },
+        bdfl: { speed: 100, inclusive: 30, scalable: 40, conflict: 50 }
+    };
+    const t = tradeoffs[type];
+    document.getElementById('tf-speed').style.width = t.speed + '%';
+    document.getElementById('tf-speed').className = 'tradeoff-fill ' + (t.speed > 60 ? 'good' : t.speed > 40 ? 'mid' : 'bad');
+    document.getElementById('tf-inclusive').style.width = t.inclusive + '%';
+    document.getElementById('tf-inclusive').className = 'tradeoff-fill ' + (t.inclusive > 60 ? 'good' : t.inclusive > 40 ? 'mid' : 'bad');
+    document.getElementById('tf-scalable').style.width = t.scalable + '%';
+    document.getElementById('tf-scalable').className = 'tradeoff-fill ' + (t.scalable > 60 ? 'good' : t.scalable > 40 ? 'mid' : 'bad');
+    document.getElementById('tf-conflict').style.width = t.conflict + '%';
+    document.getElementById('tf-conflict').className = 'tradeoff-fill ' + (t.conflict < 40 ? 'good' : t.conflict < 60 ? 'mid' : 'bad');
+    
+    lucide.createIcons();
+    resetVote();
+}
+
+function simVote() {
+    if (voteState.result) return;
+    const m = govModels[currentGov];
+    const voters = Math.ceil(12 * m.speed);
+    for (let i = 0; i < voters && voteState.pend > 0; i++) {
+        voteState.pend--;
+        if (Math.random() < m.block) { voteState.no++; logGov('Member blocks: "I have concerns..."', 'bad'); }
+        else if (Math.random() > 0.25) voteState.yes++;
+        else voteState.no++;
+    }
+    updateVoteDisplay();
+    if (voteState.pend === 0 || currentGov === 'bdfl') determineResult();
+}
+
+function updateVoteDisplay() {
+    const t = voteState.yes + voteState.no + voteState.pend;
+    document.getElementById('vote-yes').style.width = (voteState.yes / t * 100) + '%';
+    document.getElementById('vote-no').style.width = (voteState.no / t * 100) + '%';
+    document.getElementById('vote-pending').style.width = (voteState.pend / t * 100) + '%';
+    document.getElementById('v-yes').textContent = voteState.yes;
+    document.getElementById('v-no').textContent = voteState.no;
+    document.getElementById('v-pend').textContent = voteState.pend;
+}
+
+function determineResult() {
+    let result, pass;
+    switch (currentGov) {
+        case 'consensus': pass = voteState.no === 0; result = pass ? 'PASSED (Consensus)' : `BLOCKED (${voteState.no} objection${voteState.no > 1 ? 's' : ''})`; break;
+        case 'board': pass = voteState.yes > voteState.no * 2; result = pass ? 'PASSED (Board approved)' : 'SENT BACK FOR REVISION'; break;
+        case 'doocracy': pass = voteState.yes > 0 && voteState.no < 3; result = pass ? 'DONE (Someone did it)' : 'STALLED'; break;
+        case 'bdfl': pass = Math.random() > 0.25; result = pass ? 'APPROVED BY BDFL' : 'VETOED BY BDFL'; break;
+    }
+    voteState.result = result;
+    const el = document.getElementById('vote-result');
+    el.textContent = result;
+    el.className = 'vote-result ' + (pass ? 'pass' : 'fail');
+    logGov(result, pass ? 'good' : 'bad');
+}
+
+function newProposal() {
+    document.getElementById('proposal-text').textContent = '"' + proposals[Math.floor(Math.random() * proposals.length)] + '"';
+    resetVote();
+}
+
+function resetVote() {
+    voteState = { yes: 0, no: 0, pend: 12, result: null };
+    updateVoteDisplay();
+    document.getElementById('vote-result').textContent = '';
+    document.getElementById('vote-result').className = 'vote-result';
+}
+
+function logGov(msg, type) {
+    const log = document.getElementById('gov-log');
+    const e = document.createElement('div');
+    e.className = `log-entry ${type}`;
+    e.textContent = msg;
+    log.insertBefore(e, log.firstChild);
+    if (log.children.length > 6) log.removeChild(log.lastChild);
+}
+
+// ==========================================
+// LIFECYCLE
+// ==========================================
+const phases = [
+    { name: 'Founding', icon: 'sprout', members: 5, energy: 'High', struct: 'None', risk: 'Low', desc: 'Small group of motivated founders. High energy, high trust, informal 
+governance.' },
+    { name: 'Growth', icon: 'trending-up', members: 25, energy: 'High', struct: 'Minimal', risk: 'Low', desc: 'Word spreads. New members join. Exciting projects. Founders 
+still carry most load.' },
+    { name: 'Structuring', icon: 'clipboard-list', members: 50, energy: 'Medium', struct: 'Forming', risk: 'Medium', desc: 'Need for rules emerges. First conflicts. 
+Governance debates begin.' },
+    { name: 'Maturity', icon: 'building', members: 80, energy: 'Medium', struct: 'Established', risk: 'Medium', desc: 'Stable systems. Regular events. Some founder burnout. 
+New leadership emerges.' },
+    { name: 'Crisis', icon: 'zap', members: 45, energy: 'Low', struct: 'Contested', risk: 'High', desc: 'Major conflict or burnout. Membership drops. Existential questions 
+arise.' },
+    { name: 'Renewal?', icon: 'rotate-cw', members: '?', energy: 'Variable', struct: 'Reformed', risk: 'Variable', desc: 'Either new energy revitalizes the space, or it 
+slowly dies. Cycle may repeat.' }
+];
+
+let currentPhase = 0, lcInterval = null;
+
+function setPhase(n) {
+    currentPhase = n;
+    updateLifecycle();
+}
+
+function updateLifecycle() {
+    document.querySelectorAll('.phase').forEach((el, i) => el.classList.toggle('active', i === currentPhase));
+    const p = phases[currentPhase];
+    document.getElementById('phase-explain').innerHTML = `<div class="explain-title"><i data-lucide="${p.icon}" class="icon-sm"></i> Phase ${currentPhase + 1}: 
+${p.name}</div>${p.desc}`;
+    document.getElementById('lc-members').textContent = p.members;
+    document.getElementById('lc-energy').textContent = p.energy;
+    document.getElementById('lc-energy').style.color = p.energy === 'High' ? 'var(--accent)' : p.energy === 'Low' ? 'var(--accent-red)' : 'var(--accent-yellow)';
+    document.getElementById('lc-struct').textContent = p.struct;
+    document.getElementById('lc-risk').textContent = p.risk;
+    document.getElementById('lc-risk').style.color = p.risk === 'High' ? 'var(--accent-red)' : p.risk === 'Medium' ? 'var(--accent-yellow)' : 'var(--accent)';
+    lucide.createIcons();
+}
+
+function playLifecycle() {
+    if (lcInterval) return;
+    lcInterval = setInterval(() => { currentPhase = (currentPhase + 1) % phases.length; updateLifecycle(); }, 2500);
+}
+
+function pauseLifecycle() { clearInterval(lcInterval); lcInterval = null; }
+function resetLifecycle() { pauseLifecycle(); currentPhase = 0; updateLifecycle(); }
+
+setTimeout(updateLifecycle, 700);
+
+// ==========================================
+// SANDBOX
+// ==========================================
+let sb = { running: false, interval: null, year: 0, members: 15, trust: 75, output: 60 };
+
+function startSandbox() {
+    if (sb.running) return;
+    sb.members = parseInt(document.getElementById('sb-mem-sl').value);
+    sb.trust = 75; sb.output = 60; sb.year = 0; sb.running = true;
+    logSb('Space founded!', 'good');
+    updateSbDisplay();
+    sb.interval = setInterval(sbTick, 1000);
+}
+
+function pauseSandbox() { sb.running = false; clearInterval(sb.interval); }
+
+function resetSandbox() {
+    pauseSandbox();
+    sb.year = 0; sb.members = parseInt(document.getElementById('sb-mem-sl').value);
+    sb.trust = 75; sb.output = 60;
+    document.getElementById('sb-log').innerHTML = '<div class="log-entry">Ready to simulate...</div>';
+    document.getElementById('sb-status').innerHTML = '<i data-lucide="settings" class="icon-sm"></i> Configure and hit Run';
+    document.getElementById('sb-status').className = 'status-banner';
+    lucide.createIcons();
+    updateSbDisplay();
+}
+
+function sbTick() {
+    const gov = document.getElementById('sb-gov').value;
+    const cocStrength = parseInt(document.getElementById('sb-coc-sl').value) / 100;
+    const br = parseInt(document.getElementById('sb-build-sl').value) / 100;
+    
+    sb.year += 0.5;
+    
+    if (sb.trust > 60 && sb.output > 50) sb.members += Math.floor(Math.random() * 3);
+    else if (sb.trust < 40) sb.members -= Math.floor(Math.random() * 2) + 1;
+    
+    sb.output += (br - 0.25) * 5 + (Math.random() - 0.5) * 6;
+    
+    if (gov === 'consensus' && sb.members > 25) sb.output -= 2;
+    if (gov === 'bdfl' && Math.random() < 0.08) { sb.trust -= 8; logSb('BDFL made unpopular decision', 'warn'); }
+    
+    // CoC effects based on slider strength
+    if (cocStrength < 0.3 && Math.random() < 0.15) { sb.trust -= 8; logSb('Conflict with no resolution', 'bad'); }
+    if (cocStrength > 0.7 && Math.random() < 0.05) { sb.trust += 5; logSb('CoC resolved dispute', 'good'); }
+    
+    if (Math.random() < 0.08) {
+        const events = [
+            { msg: 'Great project launched!', t: 5, o: 8 },
+            { msg: 'Workshop success!', t: 3, o: 5 },
+            { msg: 'Equipment broke', t: -3, o: -5 },
+            { msg: 'Key member on break', t: -2, o: -8 }
+        ];
+        const e = events[Math.floor(Math.random() * events.length)];
+        sb.trust += e.t; sb.output += e.o;
+        logSb(e.msg, e.t > 0 ? 'good' : 'warn');
+    }
+    
+    sb.trust = Math.max(0, Math.min(100, sb.trust));
+    sb.output = Math.max(0, Math.min(100, sb.output));
+    sb.members = Math.max(1, sb.members);
+    
+    if (sb.trust < 15 || sb.members < 3) {
+        pauseSandbox();
+        document.getElementById('sb-status').innerHTML = '<i data-lucide="skull" class="icon-sm"></i> SPACE COLLAPSED';
+        document.getElementById('sb-status').className = 'status-banner dead';
+        lucide.createIcons();
+        logSb('The hackerspace died.', 'bad');
+        return;
+    }
+    
+    updateSbDisplay();
+}
+
+function updateSbDisplay() {
+    document.getElementById('sb-members').textContent = sb.members;
+    document.getElementById('sb-trust').textContent = Math.round(sb.trust) + '%';
+    document.getElementById('sb-trust').style.color = sb.trust > 60 ? 'var(--accent)' : sb.trust > 40 ? 'var(--accent-yellow)' : 'var(--accent-red)';
+    document.getElementById('sb-output').textContent = Math.round(sb.output) + '%';
+    document.getElementById('sb-output').style.color = sb.output > 50 ? 'var(--accent)' : sb.output > 30 ? 'var(--accent-yellow)' : 'var(--accent-red)';
+    document.getElementById('sb-year').textContent = sb.year.toFixed(1);
+    
+    if (sb.running) {
+        const h = (sb.trust + sb.output) / 2;
+        const status = document.getElementById('sb-status');
+        if (h > 60) { status.innerHTML = `<i data-lucide="check-circle" class="icon-sm"></i> Healthy — Year ${sb.year.toFixed(1)}`; status.className = 'status-banner good'; 
+}
+        else if (h > 40) { status.innerHTML = `<i data-lucide="alert-circle" class="icon-sm"></i> Okay — Year ${sb.year.toFixed(1)}`; status.className = 'status-banner 
+warn'; }
+        else { status.innerHTML = `<i data-lucide="alert-triangle" class="icon-sm"></i> Struggling — Year ${sb.year.toFixed(1)}`; status.className = 'status-banner bad'; }
+        lucide.createIcons();
+    }
+}
+
+function triggerEvent(type) {
+    if (!sb.running) { logSb('Start simulation first!', 'warn'); return; }
+    const cocStrength = parseInt(document.getElementById('sb-coc-sl').value) / 100;
+    if (type === 'drama') {
+        const dmg = Math.round(20 * (1 - cocStrength * 0.6));
+        sb.trust -= dmg; sb.members -= Math.floor(Math.random() * 3);
+        logSb(`DRAMA! Trust −${dmg}${cocStrength > 0.5 ? ' (CoC helped)' : ''}`, 'bad');
+    } else if (type === 'growth') {
+        const n = 5 + Math.floor(Math.random() * 8);
+        sb.members += n; sb.trust -= 5;
+        logSb(`+${n} members (growing pains)`, 'good');
+    } else if (type === 'burnout') {
+        sb.output -= 20; sb.trust -= 10; sb.members -= 2;
+        logSb('Key volunteer burned out', 'bad');
+    }
+    updateSbDisplay();
+}
+
+function logSb(msg, type) {
+    const log = document.getElementById('sb-log');
+    const e = document.createElement('div');
+    e.className = `log-entry ${type}`;
+    e.textContent = `Y${sb.year.toFixed(1)}: ${msg}`;
+    log.insertBefore(e, log.firstChild);
+    if (log.children.length > 10) log.removeChild(log.lastChild);
+}
+
+setTimeout(updateSbDisplay, 800);
+</script>
+
+</body>
+</html>
+
