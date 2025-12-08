@@ -25,16 +25,40 @@
 
           <!-- Draw nodes -->
           <g v-for="(node, id) in nodes" :key="id">
+            <!-- Larger clickable area for better touch targets -->
+            <circle
+              v-if="id !== 'you'"
+              :cx="node.x"
+              :cy="node.y"
+              :r="35"
+              fill="transparent"
+              @click="selectNode(id)"
+              class="node-click-area"
+            />
+            <!-- Visual node -->
             <circle
               :cx="node.x"
               :cy="node.y"
-              :r="node.trust / 3 + 10"
-              :fill="node.active ? 'var(--accent-orange)' : 'var(--accent)'"
+              :r="node.trust / 3 + 12"
+              :fill="node.active ? 'var(--accent-orange)' : id === 'you' ? 'var(--text)' : 'var(--accent)'"
               stroke="var(--bg)"
-              stroke-width="2"
+              stroke-width="3"
               @click="selectNode(id)"
               class="node-circle"
               :class="{ 'node-selectable': id !== 'you', 'node-selected': node.active }"
+            />
+            <!-- Hover ring for better feedback -->
+            <circle
+              v-if="id !== 'you'"
+              :cx="node.x"
+              :cy="node.y"
+              :r="node.trust / 3 + 18"
+              fill="none"
+              stroke="var(--accent-orange)"
+              stroke-width="2"
+              opacity="0"
+              class="node-hover-ring"
+              :class="{ 'visible': node.active }"
             />
             <text
               :x="node.x"
@@ -43,6 +67,9 @@
               fill="var(--bg)"
               font-size="12"
               font-family="Space Mono"
+              font-weight="bold"
+              @click="selectNode(id)"
+              class="node-text"
             >
               {{ node.name }}
             </text>
@@ -333,6 +360,38 @@ onMounted(() => {
 @keyframes pulse-hint {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.7; }
+}
+
+.node-click-area {
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.node-click-area:hover + .node-circle.node-selectable {
+  transform: scale(1.1);
+  filter: brightness(1.3);
+}
+
+.node-hover-ring {
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+.node-hover-ring.visible {
+  opacity: 0.6;
+  animation: pulse-ring 1.5s infinite;
+}
+
+@keyframes pulse-ring {
+  0% { opacity: 0.6; transform: scale(1); }
+  50% { opacity: 0.3; transform: scale(1.05); }
+  100% { opacity: 0.6; transform: scale(1); }
+}
+
+.node-text {
+  cursor: pointer;
+  pointer-events: none;
+  user-select: none;
 }
 
 .network-controls {

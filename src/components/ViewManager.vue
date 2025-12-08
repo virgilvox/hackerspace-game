@@ -220,10 +220,15 @@ const viewsInCurrentChapter = computed(() => currentChapter.value?.views.length 
 
 // Methods
 const nextView = () => {
+  console.log('nextView called, currentIndex:', currentViewIndex.value, 'totalViews:', totalViews.value)
   if (currentViewIndex.value < totalViews.value - 1) {
+    console.log('Moving to next view')
     transitionName.value = 'slide-next'
     currentViewIndex.value++
     scrollToTop()
+    console.log('New index:', currentViewIndex.value)
+  } else {
+    console.log('Already at last view')
   }
 }
 
@@ -610,9 +615,10 @@ onUnmounted(() => {
   }
 
   .chapter-dot {
-    min-height: 44px;
-    min-width: 44px;
-    border-radius: 8px;
+    min-height: 28px;
+    min-width: 28px;
+    border-radius: 50%;
+    padding: 8px;
   }
 }
 </style>

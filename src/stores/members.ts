@@ -52,7 +52,7 @@ export const memberArchetypes: Record<MemberType, MemberArchetype> = {
     color: '#9d4edd',
     traits: 'Has opinions on everything. Attends every meeting. Rarely finishes projects.',
     doocracy: 'In pure do-ocracy, has little power. In consensus systems, can block indefinitely.',
-    risk: 'Creates bikeshedding—endless debate on trivial matters while big issues languish.',
+    risk: 'Creates bikeshedding: endless debate on trivial matters while big issues languish.',
     advice: 'Redirect energy toward facilitation roles. Set time limits on discussion.',
     baseStats: { productivity: 30, conflictLevel: 40, trust: 60 }
   },

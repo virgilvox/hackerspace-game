@@ -44,7 +44,7 @@
         <div>
           <h4>Hard-Won Lessons</h4>
           <ul>
-            <li>Some conflicts can't be resolved—only managed</li>
+            <li>Some conflicts can't be resolved, only managed</li>
             <li>Sometimes the best solution is peaceful separation</li>
             <li>Unresolved conflicts poison everything they touch</li>
             <li>It's better to lose a member than lose the community</li>

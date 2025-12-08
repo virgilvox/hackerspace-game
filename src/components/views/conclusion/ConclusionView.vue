@@ -59,14 +59,18 @@
             <Icon name="external-link" :size="20" />
             <span>Find Existing Spaces</span>
           </a>
-          <a href="https://hackerspaces.org/wiki/Starting_a_Hackerspace" target="_blank" class="action-btn">
-            <Icon name="plus" :size="20" />
-            <span>Start Your Own</span>
+          <a href="https://hackerspace.design/" target="_blank" class="action-btn primary">
+            <Icon name="rocket" :size="20" />
+            <span>Start a Hackerspace</span>
           </a>
         </div>
       </div>
 
       <div class="credits">
+        <p class="author">
+          Made by <a href="https://github.com/virgilvox" target="_blank" rel="noopener">Moheeb Zara @virgilvox</a><br>
+          Member of <a href="https://heatsynclabs.org" target="_blank" rel="noopener">HeatSync Labs</a>
+        </p>
         <p>
           Built with love by builders, for builders.<br>
           May your spaces thrive and your communities flourish.
@@ -99,27 +103,27 @@ const chapters = [
   {
     name: 'Do-ocracy',
     icon: 'hammer',
-    lesson: 'Authority through action works until it doesn\'t—plan for failure modes'
+    lesson: 'Authority through action works until it doesn\'t. Plan for failure modes'
   },
   {
     name: 'Trust',
     icon: 'shield',
-    lesson: 'Trust is earned slowly and lost quickly—protect it like your most valuable asset'
+    lesson: 'Trust is earned slowly and lost quickly. Protect it like your most valuable asset'
   },
   {
     name: 'Conflict',
     icon: 'zap',
-    lesson: 'Conflict is inevitable—having a process matters more than avoiding it'
+    lesson: 'Conflict is inevitable. Having a process matters more than avoiding it'
   },
   {
     name: 'Governance',
     icon: 'crown',
-    lesson: 'No model is perfect—choose one your community will actually follow'
+    lesson: 'No model is perfect. Choose one your community will actually follow'
   },
   {
     name: 'Lifecycle',
     icon: 'refresh-cw',
-    lesson: 'All communities evolve or die—embrace change as the price of survival'
+    lesson: 'All communities evolve or die. Embrace change as the price of survival'
   }
 ]
 
@@ -127,8 +131,8 @@ const keyInsights = [
   'Community building is a learnable skill, not magic',
   'Small decisions early have huge impacts later',
   'Culture beats rules every time',
-  'Energy is finite—manage it like any other resource',
-  'Success breeds new problems—stay vigilant',
+  'Energy is finite. Manage it like any other resource',
+  'Success breeds new problems. Stay vigilant',
   'The best time to plan for crisis is before it hits'
 ]
 
@@ -357,6 +361,37 @@ onMounted(() => {
   color: var(--bg);
   border-color: var(--accent);
   transform: translateY(-2px);
+}
+
+.action-btn.primary {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
+}
+
+.action-btn.primary:hover {
+  background: var(--accent-orange);
+  border-color: var(--accent-orange);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 32px rgba(255, 107, 53, 0.4);
+}
+
+.credits .author {
+  font-family: 'Space Mono', monospace;
+  margin-bottom: 16px;
+  font-size: 0.95rem;
+}
+
+.credits .author a {
+  color: var(--accent-orange);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: all 0.3s;
+}
+
+.credits .author a:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
 }
 
 @media (max-width: 600px) {

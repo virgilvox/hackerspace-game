@@ -8,7 +8,7 @@
           Bob borrowed expensive tools and never returned them...
         </p>
 
-        <div class="ripple-visualization" @click="triggerBetrayal">
+        <div class="ripple-visualization">
           <svg :viewBox="`0 0 ${svgWidth} ${svgHeight}`">
             <!-- Draw trust connections -->
             <line
@@ -26,13 +26,39 @@
 
             <!-- Draw people nodes -->
             <g v-for="person in people" :key="person.id">
+              <!-- Clickable area for Bob -->
+              <circle
+                v-if="person.id === 'bob'"
+                :cx="person.x"
+                :cy="person.y"
+                :r="35"
+                fill="transparent"
+                @click="triggerBetrayal"
+                class="betrayer-click-area"
+              />
+              <!-- Visual node -->
               <circle
                 :cx="person.x"
                 :cy="person.y"
-                :r="20"
-                :fill="person.affected ? 'var(--accent-red)' : 'var(--accent)'"
+                :r="22"
+                :fill="person.affected ? 'var(--accent-red)' : person.id === 'bob' ? 'var(--accent-orange)' : 'var(--accent)'"
                 stroke="var(--bg)"
+                stroke-width="3"
+                @click="person.id === 'bob' ? triggerBetrayal() : null"
+                class="person-node"
+                :class="{ 'clickable': person.id === 'bob' && !betrayalTriggered, 'affected': person.affected }"
+              />
+              <!-- Pulse ring for Bob before betrayal -->
+              <circle
+                v-if="person.id === 'bob' && !betrayalTriggered"
+                :cx="person.x"
+                :cy="person.y"
+                :r="30"
+                fill="none"
+                stroke="var(--accent-orange)"
                 stroke-width="2"
+                opacity="0.6"
+                class="bob-pulse-ring"
               />
               <text
                 :x="person.x"
@@ -41,17 +67,20 @@
                 fill="var(--bg)"
                 font-size="12"
                 font-family="Space Mono"
+                font-weight="bold"
+                @click="person.id === 'bob' ? triggerBetrayal() : null"
+                class="person-text"
               >
                 {{ person.name }}
               </text>
             </g>
 
-            <!-- Ripple circles -->
+            <!-- Ripple circles emanating from Bob -->
             <circle
               v-for="ripple in ripples"
               :key="ripple.id"
-              :cx="svgWidth / 2"
-              :cy="svgHeight / 2"
+              :cx="bobX"
+              :cy="bobY"
               :r="ripple.r"
               fill="none"
               stroke="var(--accent-red)"
@@ -62,7 +91,7 @@
         </div>
 
         <div class="click-hint" v-if="!betrayalTriggered">
-          Click to see what happens
+          Click on Bob to trigger the betrayal
         </div>
       </div>
 
@@ -102,7 +131,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import Icon from '@/components/ui/Icon.vue'
 
 const emit = defineEmits<{
@@ -116,6 +145,9 @@ const betrayalTriggered = ref(false)
 const directLoss = ref(80)
 const networkLoss = ref(240)
 const recoveryTime = ref(6)
+
+const bobX = computed(() => people.value.find(p => p.id === 'bob')?.x || 200)
+const bobY = computed(() => people.value.find(p => p.id === 'bob')?.y || 150)
 
 const people = ref([
   { id: 'bob', name: 'Bob', x: 200, y: 150, affected: false },
@@ -169,7 +201,7 @@ const triggerBetrayal = () => {
       people.value.forEach(person => {
         if (person.id !== 'bob') {
           const distance = Math.sqrt(
-            Math.pow(person.x - 200, 2) + Math.pow(person.y - 150, 2)
+            Math.pow(person.x - bobX.value, 2) + Math.pow(person.y - bobY.value, 2)
           )
           if (distance < newRipple.r && !person.affected) {
             person.affected = true
@@ -182,7 +214,7 @@ const triggerBetrayal = () => {
         const midX = (conn.x1 + conn.x2) / 2
         const midY = (conn.y1 + conn.y2) / 2
         const distance = Math.sqrt(
-          Math.pow(midX - 200, 2) + Math.pow(midY - 150, 2)
+          Math.pow(midX - bobX.value, 2) + Math.pow(midY - bobY.value, 2)
         )
         if (distance < newRipple.r) {
           conn.broken = true
@@ -270,6 +302,55 @@ onMounted(() => {
 @keyframes pulse {
   0%, 100% { opacity: 0.5; }
   50% { opacity: 1; }
+}
+
+.betrayer-click-area {
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.betrayer-click-area:hover + .person-node {
+  transform: scale(1.1);
+  filter: brightness(1.2);
+}
+
+.person-node {
+  transition: all 0.3s;
+}
+
+.person-node.clickable {
+  cursor: pointer;
+  filter: brightness(1.1);
+}
+
+.person-node.clickable:hover {
+  transform: scale(1.1);
+  filter: brightness(1.3);
+}
+
+.person-node.affected {
+  animation: affect-pulse 0.6s ease-out;
+}
+
+.bob-pulse-ring {
+  animation: bob-pulse 1.5s infinite;
+  pointer-events: none;
+}
+
+@keyframes bob-pulse {
+  0%, 100% { opacity: 0.8; transform: scale(1); }
+  50% { opacity: 0.3; transform: scale(1.2); }
+}
+
+@keyframes affect-pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+.person-text {
+  pointer-events: none;
+  user-select: none;
 }
 
 .effects-list {

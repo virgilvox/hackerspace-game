@@ -40,7 +40,7 @@
 
           <div class="risk">
             <Icon name="alert-triangle" :size="18" />
-            <p><strong>Risk:</strong> Bikeshedding—endless debate on trivial matters while important work goes undone.</p>
+            <p><strong>Risk:</strong> Bikeshedding: endless debate on trivial matters while important work goes undone.</p>
           </div>
         </div>
       </div>

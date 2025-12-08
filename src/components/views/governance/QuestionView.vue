@@ -9,30 +9,34 @@
         <h2 class="chapter-title">Governance Models</h2>
       </div>
 
-      <div class="governance-wheel">
-        <div class="wheel-center">
-          <Icon name="help-circle" :size="32" />
-          <p>Who decides?</p>
-        </div>
-
-        <div
-          v-for="(model, i) in models"
-          :key="i"
-          class="model-segment"
-          :style="getSegmentStyle(i)"
-          @mouseenter="activeModel = i"
-          @mouseleave="activeModel = null"
-        >
-          <Icon :name="model.icon" :size="24" />
-          <span>{{ model.name }}</span>
-        </div>
-
-        <transition name="fade">
-          <div class="model-detail" v-if="activeModel !== null">
-            <h4>{{ models[activeModel].name }}</h4>
-            <p>{{ models[activeModel].desc }}</p>
+      <div class="governance-models">
+        <div class="models-grid">
+          <div
+            v-for="(model, i) in models"
+            :key="i"
+            class="model-card"
+            :class="{ active: activeModel === i }"
+            @mouseenter="setActiveModel(i)"
+            @mouseleave="clearActiveModel"
+            @click="toggleModel(i)"
+          >
+            <div class="model-icon">
+              <Icon :name="model.icon" :size="32" />
+            </div>
+            <h4 class="model-name">{{ model.name }}</h4>
+            <p class="model-desc" v-show="activeModel === i">{{ model.desc }}</p>
+            <div class="model-pros-cons" v-show="activeModel === i">
+              <div class="pros">
+                <span class="label">✓</span>
+                <span>{{ model.pro }}</span>
+              </div>
+              <div class="cons">
+                <span class="label">✗</span>
+                <span>{{ model.con }}</span>
+              </div>
+            </div>
           </div>
-        </transition>
+        </div>
       </div>
 
       <div class="governance-question">
@@ -65,44 +69,60 @@ const models = [
   {
     icon: 'crown',
     name: 'Benevolent Dictator',
-    desc: 'One leader makes all decisions'
+    desc: 'One leader makes all decisions',
+    pro: 'Fast decisions',
+    con: 'Single point of failure'
   },
   {
     icon: 'users',
     name: 'Board',
-    desc: 'Small group of elected leaders'
+    desc: 'Small group of elected leaders',
+    pro: 'Balanced perspectives',
+    con: 'Can become clique'
   },
   {
     icon: 'check-square',
     name: 'Consensus',
-    desc: 'Everyone must agree'
+    desc: 'Everyone must agree',
+    pro: 'Full buy-in',
+    con: 'Painfully slow'
   },
   {
     icon: 'trending-up',
     name: 'Democracy',
-    desc: 'Majority vote wins'
+    desc: 'Majority vote wins',
+    pro: 'Fair representation',
+    con: 'Minorities ignored'
   },
   {
     icon: 'git-branch',
     name: 'Anarchist',
-    desc: 'No formal structure'
+    desc: 'No formal structure',
+    pro: 'Maximum freedom',
+    con: 'Chaos prone'
   },
   {
     icon: 'layers',
     name: 'Hybrid',
-    desc: 'Mix of methods'
+    desc: 'Mix of methods',
+    pro: 'Flexible approach',
+    con: 'Complex rules'
   }
 ]
 
-const getSegmentStyle = (index: number) => {
-  const angle = (index * 60) - 90
-  const x = 50 + 35 * Math.cos(angle * Math.PI / 180)
-  const y = 50 + 35 * Math.sin(angle * Math.PI / 180)
+const setActiveModel = (index: number) => {
+  activeModel.value = index
+}
 
-  return {
-    left: `${x}%`,
-    top: `${y}%`,
-    transform: 'translate(-50%, -50%)'
+const clearActiveModel = () => {
+  activeModel.value = null
+}
+
+const toggleModel = (index: number) => {
+  if (activeModel.value === index) {
+    activeModel.value = null
+  } else {
+    activeModel.value = index
   }
 }
 
@@ -111,18 +131,35 @@ const proceed = () => {
 }
 
 onMounted(() => {
-  // Cycle through models for demo
+  // Brief demo cycle, then let user interact
   let currentIndex = 0
-  const interval = setInterval(() => {
-    activeModel.value = currentIndex
-    currentIndex = (currentIndex + 1) % models.length
-  }, 1500)
+  let demoRunning = true
 
+  const interval = setInterval(() => {
+    if (demoRunning) {
+      activeModel.value = currentIndex
+      currentIndex = (currentIndex + 1) % models.length
+    }
+  }, 1200)
+
+  // Stop demo after 3 cycles to let user interact
   setTimeout(() => {
-    clearInterval(interval)
+    demoRunning = false
     activeModel.value = null
     emit('complete')
-  }, 9000)
+  }, 7200)
+
+  // Stop demo immediately if user starts interacting
+  const stopDemo = () => {
+    if (demoRunning) {
+      demoRunning = false
+      clearInterval(interval)
+    }
+  }
+
+  // Add event listeners to detect user interaction
+  document.addEventListener('click', stopDemo, { once: true })
+  document.addEventListener('touchstart', stopDemo, { once: true })
 })
 </script>
 
@@ -165,82 +202,105 @@ onMounted(() => {
   line-height: 1.2;
 }
 
-.governance-wheel {
-  position: relative;
-  height: 400px;
+.governance-models {
   margin-bottom: 32px;
+}
+
+.models-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.model-card {
   background: var(--bg-card);
-  border-radius: 50%;
-}
-
-.wheel-center {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  text-align: center;
-  color: var(--accent);
-}
-
-.wheel-center p {
-  font-family: 'Space Mono', monospace;
-  font-size: 1.2rem;
-  margin: 8px 0 0 0;
-}
-
-.model-segment {
-  position: absolute;
-  width: 80px;
-  height: 80px;
-  background: var(--bg-elevated);
   border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-align: center;
+}
+
+.model-card:hover {
+  border-color: var(--accent-orange);
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(255, 107, 53, 0.2);
+}
+
+.model-card.active {
+  border-color: var(--accent);
+  background: var(--bg-elevated);
+  box-shadow: 0 8px 32px rgba(0, 212, 170, 0.3);
+}
+
+.model-icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 12px;
+  background: var(--accent);
   border-radius: 50%;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  cursor: pointer;
+  color: var(--bg);
   transition: all 0.3s;
 }
 
-.model-segment:hover {
+.model-card:hover .model-icon {
+  background: var(--accent-orange);
+  transform: scale(1.1);
+}
+
+.model-card.active .model-icon {
   background: var(--accent);
-  color: var(--bg);
-  border-color: var(--accent);
-  transform: translate(-50%, -50%) scale(1.1);
-  z-index: 10;
+  animation: pulse 2s infinite;
 }
 
-.model-segment span {
-  font-size: 0.7rem;
-  text-align: center;
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
 }
 
-.model-detail {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 200px;
-  background: var(--bg-elevated);
-  border: 2px solid var(--accent);
-  border-radius: 8px;
-  padding: 16px;
-  text-align: center;
-  z-index: 20;
-}
-
-.model-detail h4 {
+.model-name {
   font-family: 'Space Mono', monospace;
-  color: var(--accent-orange);
+  font-size: 1.1rem;
+  color: var(--text);
   margin: 0 0 8px 0;
 }
 
-.model-detail p {
-  margin: 0;
+.model-desc {
   font-size: 0.9rem;
   color: var(--text-dim);
+  margin: 0 0 12px 0;
+  min-height: 20px;
+}
+
+.model-pros-cons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+
+.pros, .cons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+}
+
+.pros .label {
+  color: var(--accent);
+  font-weight: bold;
+}
+
+.cons .label {
+  color: var(--accent-red);
+  font-weight: bold;
 }
 
 .fade-enter-active, .fade-leave-active {
@@ -288,14 +348,26 @@ onMounted(() => {
   transform: translateY(-2px);
 }
 
-@media (max-width: 600px) {
-  .governance-wheel {
-    height: 350px;
+@media (max-width: 768px) {
+  .models-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .models-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
   }
 
-  .model-segment {
-    width: 70px;
-    height: 70px;
+  .model-card {
+    padding: 16px;
+  }
+
+  .model-icon {
+    width: 48px;
+    height: 48px;
   }
 }
 </style>

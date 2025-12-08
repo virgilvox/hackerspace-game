@@ -1,11 +1,11 @@
 <template>
   <div id="app">
-    <ViewManager />
+    <RouterView />
   </div>
 </template>
 
 <script setup lang="ts">
-import ViewManager from '@/components/ViewManager.vue'
+import { RouterView } from 'vue-router'
 </script>
 
 <style>

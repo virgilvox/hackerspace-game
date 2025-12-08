@@ -117,7 +117,7 @@ const patterns = [
   'No governance model survives contact with human nature unchanged',
   'The model that got you started won\'t get you to sustainability',
   'Hidden power structures are worse than explicit ones',
-  'Every model fails eventually—plan for transitions'
+  'Every model fails eventually. Plan for transitions'
 ]
 
 const selectFailure = (index: number) => {

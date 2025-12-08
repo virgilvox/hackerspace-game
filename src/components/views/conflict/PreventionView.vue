@@ -46,7 +46,7 @@
       <div class="key-insight">
         <Icon name="lightbulb" :size="20" />
         <p>
-          <strong>Remember:</strong> Conflict isn't bad—it's how we handle it that matters.
+          <strong>Remember:</strong> Conflict isn't bad. It's how we handle it that matters.
           Healthy conflict leads to growth. Unhealthy conflict destroys communities.
         </p>
       </div>

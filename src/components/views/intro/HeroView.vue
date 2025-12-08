@@ -160,6 +160,8 @@ onMounted(() => {
   align-items: center;
   gap: 12px;
   animation: slideUp 0.8s ease-out 0.4s both;
+  position: relative;
+  z-index: 10;
 }
 
 .hero-button:hover {
