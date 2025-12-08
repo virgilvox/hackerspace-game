@@ -316,11 +316,26 @@ watch(currentViewIndex, (newIdx) => {
 let touchStartX = 0
 let touchEndX = 0
 
+// Detect if we're on a mobile device
+const isMobileDevice = () => {
+  // Check for both touch capability and screen size
+  // This prevents swipe on mobile while allowing it on tablets/desktop with touch
+  const hasTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0
+  const isSmallScreen = window.innerWidth <= 768
+  return hasTouch && isSmallScreen
+}
+
 const handleTouchStart = (e: TouchEvent) => {
+  // Disable swipe on mobile devices
+  if (isMobileDevice()) return
+
   touchStartX = e.changedTouches[0].screenX
 }
 
 const handleTouchEnd = (e: TouchEvent) => {
+  // Disable swipe on mobile devices
+  if (isMobileDevice()) return
+
   touchEndX = e.changedTouches[0].screenX
   handleSwipe()
 }
